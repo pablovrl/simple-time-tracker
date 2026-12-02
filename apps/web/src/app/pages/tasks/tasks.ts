@@ -4,7 +4,7 @@ import { MoneyPipe } from '../../pipes/money.pipe';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Card } from '../../components/card/card';
 import { CreateTask } from '../../components/create-task/create-task';
-import { Task, TasksService } from '../../services/tasks.service';
+import { TasksService } from '../../services/tasks.service';
 
 @Component({
   selector: 'app-tasks',
@@ -14,7 +14,7 @@ import { Task, TasksService } from '../../services/tasks.service';
 export class Tasks implements OnInit {
   private readonly service = inject(TasksService);
   private readonly destroyRef = inject(DestroyRef);
-  protected readonly tasks = signal<Task[]>([]);
+  protected readonly tasks = this.service.tasks;
   protected readonly loading = signal(false);
   protected readonly error = signal(false);
   protected readonly showCreateTask = signal(false);
@@ -23,8 +23,7 @@ export class Tasks implements OnInit {
     this.loadTasks();
   }
 
-  protected onCreated(task: Task) {
-    this.tasks.update((tasks) => [task, ...tasks]);
+  protected onCreated() {
     this.error.set(false);
   }
 
@@ -36,8 +35,7 @@ export class Tasks implements OnInit {
       .list()
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
-        next: ({ tasks }) => {
-          this.tasks.set(tasks);
+        next: () => {
           this.loading.set(false);
         },
         error: () => {

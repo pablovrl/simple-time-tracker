@@ -45,5 +45,5 @@
   }
 </app-card>
 @if (showCreateTask()) {
-  <app-create-task (created)="onCreated($event)" (dismissed)="showCreateTask.set(false)" />
+  <app-create-task (created)="onCreated()" (dismissed)="showCreateTask.set(false)" />
 }

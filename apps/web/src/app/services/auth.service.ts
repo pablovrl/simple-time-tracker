@@ -3,6 +3,7 @@ import { inject, Injectable, signal } from '@angular/core';
 import { API_URL } from '../api.config';
 import { Router } from '@angular/router';
 import { catchError, finalize, Observable, of, shareReplay, tap } from 'rxjs';
+import { TasksService } from './tasks.service';
 
 export interface User {
   id: string;
@@ -15,6 +16,7 @@ export class AuthService {
   private readonly http = inject(HttpClient);
   private readonly apiUrl = inject(API_URL);
   private readonly router = inject(Router);
+  private readonly tasks = inject(TasksService);
   readonly loginUrl = `${this.apiUrl}/auth/google`;
   readonly user = signal<User | null>(null);
   readonly loading = signal(true);
@@ -57,6 +59,7 @@ export class AuthService {
   }
 
   clearSession() {
+    this.tasks.clearCache();
     this.user.set(null);
     this.checked = true;
     this.error.set(null);

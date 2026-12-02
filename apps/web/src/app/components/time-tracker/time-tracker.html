@@ -52,28 +52,43 @@
 @if (expanded()) {
   <div
     id="available-tasks"
-    class="absolute inset-x-0 top-full z-10 mt-2 max-h-72 overflow-y-auto border bg-white p-2 shadow-sm"
+    animate.enter="task-picker-enter"
+    animate.leave="task-picker-leave"
+    class="absolute inset-x-0 top-full z-10 mt-2 border bg-white p-2 shadow-sm"
     aria-label="available tasks"
   >
-    @if (loading()) {
-      <p role="status">loading tasks…</p>
-    } @else if (error()) {
-      <p role="alert">unable to load tasks.</p>
-      <button type="button" class="underline" (click)="loadTasks()">try again</button>
-    } @else {
-      @for (task of filteredTasks(); track task.id) {
-        <button
-          type="button"
-          class="flex min-h-11 w-full cursor-pointer flex-wrap items-center gap-x-2 p-2 text-left break-words hover:bg-gray-100 focus-visible:outline-2"
-          (click)="select(task)"
-        >
-          <span>{{ task.title }}</span>
-          <span class="text-sm text-gray-500">— {{ task.client }}</span>
-        </button>
-      } @empty {
-        <p role="status">no tasks available.</p>
+    <div class="max-h-36 overflow-y-auto" [attr.aria-busy]="loading()">
+      @if (loading() && !tasksLoaded()) {
+        <p class="sr-only" role="status">loading tasks…</p>
+        <div aria-hidden="true" class="motion-safe:animate-pulse">
+          @for (row of [1, 2, 3]; track row) {
+            <div class="flex min-h-11 items-center gap-2 p-2">
+              <span class="h-4 w-1/2 rounded bg-gray-100"></span>
+              <span class="h-3 w-1/4 rounded bg-gray-100"></span>
+            </div>
+          }
+        </div>
+      } @else {
+        @if (error()) {
+          <p role="alert">unable to load tasks.</p>
+          <button type="button" class="underline" (click)="loadTasks()">try again</button>
+        }
+        @if (tasksLoaded()) {
+          @for (task of filteredTasks(); track task.id) {
+            <button
+              type="button"
+              class="flex min-h-11 w-full cursor-pointer flex-wrap items-center gap-x-2 p-2 text-left break-words hover:bg-gray-100 focus-visible:outline-2"
+              (click)="select(task)"
+            >
+              <span>{{ task.title }}</span>
+              <span class="text-sm text-gray-500">— {{ task.client }}</span>
+            </button>
+          } @empty {
+            <p role="status">no tasks available.</p>
+          }
+        }
       }
-    }
+    </div>
     <button
       type="button"
       class="mt-2 min-h-11 w-full cursor-pointer border-t p-2 text-left hover:bg-gray-100 focus-visible:outline-2"
@@ -84,5 +99,5 @@
   </div>
 }
 @if (showCreateTask()) {
-  <app-create-task (created)="onCreated($event)" (dismissed)="showCreateTask.set(false)" />
+  <app-create-task (dismissed)="showCreateTask.set(false)" />
 }

@@ -12,6 +12,7 @@ import { CreateTask } from '../create-task/create-task';
   selector: 'app-time-tracker',
   imports: [LucidePlay, LucideSquare, MoneyPipe, CreateTask],
   templateUrl: './time-tracker.html',
+  styleUrl: './time-tracker.css',
   host: {
     class: 'relative block',
     '(document:click)': 'onOutsideClick($event)',
@@ -27,6 +28,7 @@ export class TimeTracker implements OnInit {
   protected readonly expanded = signal(false);
   protected readonly showCreateTask = signal(false);
   protected readonly loading = signal(false);
+  protected readonly tasksLoaded = signal(false);
   protected readonly error = signal(false);
   protected readonly description = signal('');
   protected readonly activeEntry = signal<TimeEntry | null>(null);
@@ -37,11 +39,12 @@ export class TimeTracker implements OnInit {
   private readonly elapsedMs = computed(() => this.calculateElapsedMs());
   protected readonly elapsed = computed(() => this.formatElapsed());
   protected readonly amount = computed(() => this.calculateAmount());
-  private readonly tasks = signal<Task[]>([]);
+  private readonly tasks = this.service.tasks;
   protected readonly filteredTasks = computed(() => this.filterTasks());
 
   ngOnInit() {
     this.restore();
+    this.loadTasks();
     interval(250)
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe(() => {
@@ -82,7 +85,6 @@ export class TimeTracker implements OnInit {
     )
       return;
     this.expanded.set(true);
-    this.loadTasks();
   }
 
   protected loadTasks() {
@@ -93,8 +95,8 @@ export class TimeTracker implements OnInit {
       .list()
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
-        next: ({ tasks }) => {
-          this.tasks.set(tasks);
+        next: () => {
+          this.tasksLoaded.set(true);
           this.loading.set(false);
         },
         error: () => {
@@ -107,10 +109,6 @@ export class TimeTracker implements OnInit {
   protected openCreateTask() {
     this.expanded.set(false);
     this.showCreateTask.set(true);
-  }
-
-  protected onCreated(task: Task) {
-    this.tasks.update((tasks) => [task, ...tasks]);
   }
 
   protected select(task: Task) {
