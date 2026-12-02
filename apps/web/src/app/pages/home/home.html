@@ -38,16 +38,27 @@
   }
 </div>
 
-<section class="mt-6" aria-label="summary" [attr.aria-busy]="loading()">
+<section class="relative mt-6" aria-label="summary" [attr.aria-busy]="loading()">
+  @if (loading() && summary() && !invalidRange()) {
+    <p class="absolute right-0 bottom-full text-xs text-gray-500" role="status">
+      updating summary…
+    </p>
+  }
+  @if (error()) {
+    <p role="alert">
+      unable to load summary.
+      @if (summary()) {
+        showing the previous results.
+      }
+    </p>
+    <button type="button" class="cursor-pointer underline" (click)="reload()">try again</button>
+  }
   @if (invalidRange()) {
     <p role="alert">select a valid date range.</p>
-  } @else if (loading()) {
+  } @else if (loading() && !summary()) {
     <p role="status">loading summary…</p>
-  } @else if (error()) {
-    <p role="alert">unable to load summary.</p>
-    <button type="button" class="cursor-pointer underline" (click)="reload()">try again</button>
   } @else if (summary(); as totals) {
-    <div class="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
+    <div class="summary-cards grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
       <app-card class="min-w-0">
         <dl class="flex min-h-20 flex-col justify-between gap-3">
           <dt class="flex items-center gap-2 text-sm">

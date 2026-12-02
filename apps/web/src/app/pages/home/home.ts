@@ -91,6 +91,7 @@ function savedDateRange() {
     ChartComponent,
   ],
   templateUrl: './home.html',
+  styleUrl: './home.css',
 })
 export class Home {
   private readonly dashboard = inject(DashboardService);
@@ -112,6 +113,7 @@ export class Home {
     }),
   );
   protected readonly summary = signal<DashboardSummary | null>(null);
+  private readonly displayedRange = signal(this.initialRange);
   protected readonly loading = signal(false);
   protected readonly error = signal(false);
   protected readonly invalidRange = computed(
@@ -154,9 +156,9 @@ export class Home {
       this.summary()!.dailyHours.map((day) => [day.date, day.workedSeconds]),
     );
     const days = [];
-    const end = localMidnight(this.endDate());
+    const end = localMidnight(this.displayedRange().end);
     for (
-      const date = localMidnight(this.startDate());
+      const date = localMidnight(this.displayedRange().start);
       date <= end;
       date.setDate(date.getDate() + 1)
     ) {
@@ -244,19 +246,21 @@ export class Home {
 
     effect((onCleanup) => {
       this.refresh();
-      this.summary.set(null);
       this.error.set(false);
       if (this.invalidRange()) {
         this.loading.set(false);
         return;
       }
-      const from = localMidnight(this.startDate());
-      const to = localMidnight(this.endDate());
+      const start = this.startDate();
+      const end = this.endDate();
+      const from = localMidnight(start);
+      const to = localMidnight(end);
       // Advance a calendar day, not 24 hours, to respect daylight saving changes.
       to.setDate(to.getDate() + 1);
       this.loading.set(true);
       const subscription = this.dashboard.summary(from.toISOString(), to.toISOString()).subscribe({
         next: (summary) => {
+          this.displayedRange.set({ start, end });
           this.summary.set(summary);
           this.loading.set(false);
         },

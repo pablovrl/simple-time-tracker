@@ -66,10 +66,22 @@ describe('Home summary', () => {
     expect(tooltip).toContain('1h 1m 1s');
     expect(tooltip).toContain('USD');
     expect(tooltip).toContain('Acme');
-    changes.next();
+    const firstCard = fixture.nativeElement.querySelector('app-card');
+    const previousSeries = chart.series();
+    fixture.componentInstance['selectPreset']('last month');
     fixture.detectChanges();
     await fixture.whenStable();
     expect(summary).toHaveBeenCalledTimes(2);
+    expect(fixture.nativeElement.querySelector('app-card')).toBe(firstCard);
+    expect(fixture.nativeElement.textContent).toContain('updating summary');
+    expect(fixture.nativeElement.textContent).toContain('1h 1m 1s');
+    expect(chart.series()).toEqual(previousSeries);
+
+    response.error(new Error('offline'));
+    fixture.detectChanges();
+    expect(fixture.nativeElement.querySelector('app-card')).toBe(firstCard);
+    expect(fixture.nativeElement.textContent).toContain('showing the previous results');
+    expect(fixture.nativeElement.textContent).not.toContain('updating summary');
   });
 
   it('shows a recoverable error and an empty result after retry', async () => {
