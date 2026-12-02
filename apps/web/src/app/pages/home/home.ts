@@ -59,6 +59,24 @@ function currentWeek() {
 
 type DatePreset = 'this week' | 'last week' | 'this month' | 'last month';
 
+const dateRangeStorageKey = 'home.dateRange';
+
+function savedDateRange() {
+  try {
+    const range = JSON.parse(localStorage.getItem(dateRangeStorageKey) ?? 'null');
+    const validDate = (value: unknown): value is string =>
+      typeof value === 'string' &&
+      /^\d{4}-\d{2}-\d{2}$/.test(value) &&
+      dateKey(localMidnight(value)) === value;
+    if (range && validDate(range.start) && validDate(range.end) && range.start <= range.end) {
+      return { start: range.start as string, end: range.end as string };
+    }
+  } catch {
+    // Storage may be unavailable or contain malformed data.
+  }
+  return currentWeek();
+}
+
 @Component({
   selector: 'app-home',
   imports: [
@@ -78,9 +96,9 @@ export class Home {
   private readonly dashboard = inject(DashboardService);
   private readonly entries = inject(TimeEntriesService);
   private readonly refresh = signal(0);
-  private readonly week = currentWeek();
-  protected readonly startDate = signal(this.week.start);
-  protected readonly endDate = signal(this.week.end);
+  private readonly initialRange = savedDateRange();
+  protected readonly startDate = signal(this.initialRange.start);
+  protected readonly endDate = signal(this.initialRange.end);
   protected readonly datePresets: DatePreset[] = [
     'this week',
     'last week',
@@ -212,6 +230,17 @@ export class Home {
 
   constructor() {
     this.entries.changes.pipe(takeUntilDestroyed()).subscribe(() => this.reload());
+
+    effect(() => {
+      const start = this.startDate();
+      const end = this.endDate();
+      if (this.invalidRange()) return;
+      try {
+        localStorage.setItem(dateRangeStorageKey, JSON.stringify({ start, end }));
+      } catch {
+        // Keep the dashboard usable when browser storage is unavailable.
+      }
+    });
 
     effect((onCleanup) => {
       this.refresh();
