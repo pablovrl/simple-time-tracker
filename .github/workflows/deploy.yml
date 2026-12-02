@@ -17,8 +17,55 @@ env:
   IMAGE: southamerica-east1-docker.pkg.dev/simple-time-tracker-514822/simple-time-tracker/api
 
 jobs:
+  changes:
+    name: detect affected projects
+    runs-on: ubuntu-latest
+    outputs:
+      api: ${{ steps.changes.outputs.api }}
+      web: ${{ steps.changes.outputs.web }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+
+      - name: Detect changes
+        id: changes
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          BEFORE: ${{ github.event.before }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: |
+          api=false
+          web=false
+          if [[ "$EVENT_NAME" == "workflow_dispatch" || "$BEFORE" == "0000000000000000000000000000000000000000" ]]; then
+            api=true
+            web=true
+          else
+            if [[ "$EVENT_NAME" == "pull_request" ]]; then
+              base=$(git merge-base "$BASE_SHA" "$HEAD_SHA")
+            else
+              base="$BEFORE"
+            fi
+            while IFS= read -r -d '' file; do
+              case "$file" in
+                apps/api/*|.dockerignore) api=true ;;
+                apps/web/*|firebase.json|.firebaserc|public/*) web=true ;;
+                package.json|package-lock.json|.github/workflows/deploy.yml)
+                  api=true
+                  web=true
+                  ;;
+              esac
+            done < <(git diff --name-only --no-renames -z "$base" "$HEAD_SHA")
+          fi
+          echo "api=$api" >> "$GITHUB_OUTPUT"
+          echo "web=$web" >> "$GITHUB_OUTPUT"
+
   verify:
-    name: Test and build
+    name: test and build
+    needs: changes
+    if: needs.changes.outputs.api == 'true' || needs.changes.outputs.web == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
@@ -35,10 +82,13 @@ jobs:
       - run: npm ci
       - run: npm run test:api
       - run: npm run test:web
-      - run: npm run build
+      - run: npm run build -w api
+        if: needs.changes.outputs.api == 'true'
+      - run: npm run build -w web
+        if: needs.changes.outputs.web == 'true'
 
       - name: Save production frontend
-        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        if: needs.changes.outputs.web == 'true' && github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: frontend
@@ -47,8 +97,8 @@ jobs:
           retention-days: 1
 
   deploy:
-    name: Deploy production
-    needs: verify
+    name: deploy production
+    needs: [changes, verify]
     if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 30
@@ -65,18 +115,22 @@ jobs:
           persist-credentials: false
 
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        if: needs.changes.outputs.web == 'true'
         with:
           node-version: '24'
 
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        if: needs.changes.outputs.web == 'true'
         with:
           name: frontend
           path: apps/web/dist/web/browser
 
       - run: npm install --global firebase-tools@15.37.0
+        if: needs.changes.outputs.web == 'true'
 
       # Build before creating Google credentials so they cannot enter the image.
       - name: Build API
+        if: needs.changes.outputs.api == 'true'
         run: docker build -f apps/api/Dockerfile -t "$IMAGE:latest" .
 
       - name: Authenticate to Google Cloud without a service account key
@@ -87,13 +141,16 @@ jobs:
           service_account: github-deploy@simple-time-tracker-514822.iam.gserviceaccount.com
 
       - uses: google-github-actions/setup-gcloud@aa5489c8933f4cc7a4f7d45035b3b1440c9c10db # v3.0.1
+        if: needs.changes.outputs.api == 'true'
 
       - name: Push latest image
+        if: needs.changes.outputs.api == 'true'
         run: |
           gcloud auth configure-docker "$GCP_REGION-docker.pkg.dev" --quiet
           docker push "$IMAGE:latest"
 
       - name: Update Cloud Run
+        if: needs.changes.outputs.api == 'true'
         run: |
           # Resolve the pushed image locally, not a mutable remote tag.
           DIGEST_IMAGE=$(docker inspect --format='{{index .RepoDigests 0}}' "$IMAGE:latest")
@@ -104,6 +161,7 @@ jobs:
             --quiet
 
       - name: Check API and database
+        if: needs.changes.outputs.api == 'true'
         run: |
           SERVICE_URL=$(gcloud run services describe "$CLOUD_RUN_SERVICE" \
             --project="$GCP_PROJECT" --region="$GCP_REGION" \
@@ -113,6 +171,7 @@ jobs:
             | jq -e '.status == "ok" and .database.status == "up"'
 
       - name: Deploy Firebase Hosting
+        if: needs.changes.outputs.web == 'true'
         run: firebase deploy --only hosting --project "$GCP_PROJECT" --non-interactive
 
       - name: Check Hosting API proxy
