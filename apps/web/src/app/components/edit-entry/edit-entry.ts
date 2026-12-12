@@ -20,12 +20,7 @@ import { TasksService } from '../../services/tasks.service';
 import { Modal } from '../modal/modal';
 import { Input } from '../input/input';
 import { Select, SelectItem } from '../select/select';
-
-function localDateTime(value: string) {
-  const date = new Date(value);
-  const pad = (number: number) => String(number).padStart(2, '0');
-  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}T${pad(date.getHours())}:${pad(date.getMinutes())}`;
-}
+import { localDateTime } from '../../local-date-time';
 
 @Component({
   selector: 'app-edit-entry',

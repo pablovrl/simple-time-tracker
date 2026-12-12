@@ -29,7 +29,13 @@ export interface CreateTimeEntry {
   endedAt: string;
 }
 
-export type TimeEntryChange = 'started' | 'stopped' | 'created' | 'updated' | 'deleted';
+export type TimeEntryChange =
+  | 'started'
+  | 'stopped'
+  | 'created'
+  | 'updated'
+  | 'deleted'
+  | 'active-updated';
 
 @Injectable({ providedIn: 'root' })
 export class TimeEntriesService {
@@ -59,7 +65,11 @@ export class TimeEntriesService {
       .patch<{ timeEntry: TimeEntry }>(`${this.apiUrl}/time-entries/${id}`, input, {
         withCredentials: true,
       })
-      .pipe(tap(() => this.updates.next('updated')));
+      .pipe(
+        tap(({ timeEntry }) =>
+          this.updates.next(timeEntry.endedAt === null ? 'active-updated' : 'updated'),
+        ),
+      );
   }
 
   create(input: CreateTimeEntry) {

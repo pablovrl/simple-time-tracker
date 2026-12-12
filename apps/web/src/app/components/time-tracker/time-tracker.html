@@ -20,13 +20,25 @@
     [title]="amount() | money: activeEntry()?.currency ?? 'CLP'"
     >{{ amount() | money: activeEntry()?.currency ?? 'CLP' }}</span
   >
-  <span class="shrink-0 tabular-nums" aria-label="elapsed time">{{ elapsed() }}</span>
+  @if (activeEntry()) {
+    <button
+      type="button"
+      class="shrink-0 cursor-pointer tabular-nums"
+      [attr.aria-label]="'edit start time, elapsed time ' + elapsed()"
+      [disabled]="pending() || restoring()"
+      (click)="editStart()"
+    >
+      {{ elapsed() }}
+    </button>
+  } @else {
+    <span class="shrink-0 tabular-nums" aria-label="elapsed time">{{ elapsed() }}</span>
+  }
   <button
     type="button"
     class="flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-full border disabled:cursor-not-allowed disabled:opacity-50"
     [attr.aria-label]="activeEntry() ? 'stop timer' : 'select a task'"
     [attr.aria-busy]="pending() || restoring()"
-    [disabled]="pending() || restoring() || (!activeEntry() && !!actionError())"
+    [disabled]="pending() || restoring() || !!editingStart() || (!activeEntry() && !!actionError())"
     (click)="activeEntry() ? stop() : open()"
   >
     @if (activeEntry()) {
@@ -100,4 +112,12 @@
 }
 @if (showCreateTask()) {
   <app-create-task (dismissed)="showCreateTask.set(false)" />
+}
+@if (editingStart(); as entry) {
+  <app-edit-timer-start
+    [entry]="entry"
+    (startPreview)="previewStart($event)"
+    (saved)="applySavedStart($event)"
+    (dismissed)="editingStart.set(null)"
+  />
 }

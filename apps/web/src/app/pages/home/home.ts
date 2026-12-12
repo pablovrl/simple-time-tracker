@@ -233,7 +233,10 @@ export class Home {
 
   constructor() {
     this.entries.changes
-      .pipe(filter((change) => change !== 'started'), takeUntilDestroyed())
+      .pipe(
+        filter((change) => change !== 'started' && change !== 'active-updated'),
+        takeUntilDestroyed(),
+      )
       .subscribe(() => this.reload());
 
     effect(() => {

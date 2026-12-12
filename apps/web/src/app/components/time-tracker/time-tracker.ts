@@ -7,10 +7,11 @@ import { Task, TasksService } from '../../services/tasks.service';
 import { TimeEntry, TimeEntriesService } from '../../services/time-entries.service';
 import { MoneyPipe } from '../../pipes/money.pipe';
 import { CreateTask } from '../create-task/create-task';
+import { EditTimerStart } from '../edit-timer-start/edit-timer-start';
 
 @Component({
   selector: 'app-time-tracker',
-  imports: [LucidePlay, LucideSquare, MoneyPipe, CreateTask],
+  imports: [LucidePlay, LucideSquare, MoneyPipe, CreateTask, EditTimerStart],
   templateUrl: './time-tracker.html',
   styleUrl: './time-tracker.css',
   host: {
@@ -35,6 +36,7 @@ export class TimeTracker implements OnInit {
   protected readonly restoring = signal(true);
   protected readonly pending = signal(false);
   protected readonly actionError = signal<string | null>(null);
+  protected readonly editingStart = signal<TimeEntry | null>(null);
   private readonly now = signal(Date.now());
   private readonly elapsedMs = computed(() => this.calculateElapsedMs());
   protected readonly elapsed = computed(() => this.formatElapsed());
@@ -140,7 +142,7 @@ export class TimeTracker implements OnInit {
   }
 
   protected stop() {
-    if (!this.activeEntry() || this.pending() || this.restoring()) return;
+    if (!this.activeEntry() || this.pending() || this.restoring() || this.editingStart()) return;
     this.now.set(Date.now());
     this.pending.set(true);
     this.actionError.set(null);
@@ -163,6 +165,24 @@ export class TimeTracker implements OnInit {
           }
         },
       });
+  }
+
+  protected editStart() {
+    const entry = this.activeEntry();
+    if (!entry || this.pending() || this.restoring() || this.editingStart()) return;
+    this.editingStart.set(entry);
+  }
+
+  protected previewStart(startedAt: string) {
+    const entry = this.activeEntry();
+    if (!entry) return;
+    this.now.set(Date.now());
+    this.activeEntry.set({ ...entry, startedAt });
+  }
+
+  protected applySavedStart(entry: TimeEntry) {
+    this.activeEntry.set(entry.endedAt ? null : entry);
+    if (entry.endedAt) this.description.set('');
   }
 
   protected onOutsideClick(event: MouseEvent) {
