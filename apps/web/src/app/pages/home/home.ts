@@ -200,6 +200,16 @@ export class Home {
   protected readonly taskSeries = computed(() =>
     this.taskDistribution().map((task) => task.workedSeconds / 3600),
   );
+  protected readonly taskColors = [
+    '#171717',
+    '#525252',
+    '#8a8a8a',
+    '#bdbdbd',
+    '#333333',
+    '#6e6e6e',
+    '#a3a3a3',
+    '#d4d4d4',
+  ];
   protected readonly taskLabels = computed(() =>
     this.taskDistribution().map((task) => `${task.title} — ${task.client}`),
   );
