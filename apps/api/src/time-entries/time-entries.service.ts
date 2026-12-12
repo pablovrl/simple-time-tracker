@@ -89,8 +89,17 @@ export class TimeEntriesService {
         .limit(1)
         .for('update');
       if (!entry) throw new NotFoundException('Time entry not found');
-      if (!entry.endedAt)
-        throw new ConflictException('Stop the timer before editing');
+      if (
+        !entry.endedAt &&
+        (!input.startedAt ||
+          input.description !== undefined ||
+          input.taskId !== undefined ||
+          input.endedAt !== undefined)
+      ) {
+        throw new ConflictException(
+          'Only startedAt can be edited while the timer is running',
+        );
+      }
 
       if (input.taskId && input.taskId !== entry.taskId) {
         const [task] = await tx
@@ -108,10 +117,13 @@ export class TimeEntriesService {
         ? new Date(input.startedAt)
         : entry.startedAt;
       const endedAt = input.endedAt ? new Date(input.endedAt) : entry.endedAt;
-      if (endedAt < startedAt) {
+      if (endedAt && endedAt < startedAt) {
         throw new BadRequestException(
           'endedAt must not be earlier than startedAt',
         );
+      }
+      if (!endedAt && startedAt.getTime() > Date.now()) {
+        throw new BadRequestException('startedAt must not be in the future');
       }
       const changes: Partial<typeof timeEntries.$inferInsert> = {};
       if (input.description !== undefined)
@@ -119,12 +131,14 @@ export class TimeEntriesService {
       if (input.taskId !== undefined) changes.taskId = input.taskId;
       if (input.startedAt !== undefined || input.endedAt !== undefined) {
         changes.startedAt = startedAt;
-        changes.endedAt = endedAt;
-        changes.amount = calculateAmount(
-          entry.hourlyRate,
-          entry.currency,
-          endedAt.getTime() - startedAt.getTime(),
-        );
+        if (endedAt) {
+          changes.endedAt = endedAt;
+          changes.amount = calculateAmount(
+            entry.hourlyRate,
+            entry.currency,
+            endedAt.getTime() - startedAt.getTime(),
+          );
+        }
       }
       const [timeEntry] = await tx
         .update(timeEntries)
