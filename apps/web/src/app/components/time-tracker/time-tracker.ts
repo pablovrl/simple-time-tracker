@@ -48,7 +48,7 @@ export class TimeTracker implements OnInit {
     interval(250)
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe(() => {
-        this.now.set(Date.now());
+        if (!this.pending()) this.now.set(Date.now());
       });
   }
 
@@ -141,6 +141,7 @@ export class TimeTracker implements OnInit {
 
   protected stop() {
     if (!this.activeEntry() || this.pending() || this.restoring()) return;
+    this.now.set(Date.now());
     this.pending.set(true);
     this.actionError.set(null);
     this.entries
@@ -157,6 +158,7 @@ export class TimeTracker implements OnInit {
           if (error.status === 404) {
             this.restore();
           } else {
+            this.now.set(Date.now());
             this.actionError.set('unable to stop the timer. please try again.');
           }
         },
