@@ -5,16 +5,16 @@ import { Subject } from 'rxjs';
 import { describe, it, expect, beforeEach, vi } from 'vitest';
 import { Home } from './home';
 import { DashboardService, DashboardSummary } from '../../services/dashboard.service';
-import { TimeEntriesService } from '../../services/time-entries.service';
+import { TimeEntriesService, TimeEntryChange } from '../../services/time-entries.service';
 
 describe('Home summary', () => {
   const summary = vi.fn();
-  let changes: Subject<void>;
+  let changes: Subject<TimeEntryChange>;
   let response: Subject<DashboardSummary>;
 
   beforeEach(() => {
     summary.mockReset();
-    changes = new Subject<void>();
+    changes = new Subject<TimeEntryChange>();
     response = new Subject<DashboardSummary>();
     summary.mockReturnValue(response);
     TestBed.configureTestingModule({

@@ -29,9 +29,11 @@ export interface CreateTimeEntry {
   endedAt: string;
 }
 
+export type TimeEntryChange = 'started' | 'stopped' | 'created' | 'updated' | 'deleted';
+
 @Injectable({ providedIn: 'root' })
 export class TimeEntriesService {
-  private readonly updates = new Subject<void>();
+  private readonly updates = new Subject<TimeEntryChange>();
   readonly changes = this.updates.asObservable();
   private readonly http = inject(HttpClient);
   private readonly apiUrl = inject(API_URL);
@@ -57,7 +59,7 @@ export class TimeEntriesService {
       .patch<{ timeEntry: TimeEntry }>(`${this.apiUrl}/time-entries/${id}`, input, {
         withCredentials: true,
       })
-      .pipe(tap(() => this.updates.next()));
+      .pipe(tap(() => this.updates.next('updated')));
   }
 
   create(input: CreateTimeEntry) {
@@ -65,7 +67,7 @@ export class TimeEntriesService {
       .post<{ timeEntry: TimeEntry }>(`${this.apiUrl}/time-entries`, input, {
         withCredentials: true,
       })
-      .pipe(tap(() => this.updates.next()));
+      .pipe(tap(() => this.updates.next('created')));
   }
 
   remove(id: string) {
@@ -73,7 +75,7 @@ export class TimeEntriesService {
       .delete<void>(`${this.apiUrl}/time-entries/${id}`, {
         withCredentials: true,
       })
-      .pipe(tap(() => this.updates.next()));
+      .pipe(tap(() => this.updates.next('deleted')));
   }
 
   start(input: { taskId: string; description?: string }) {
@@ -81,7 +83,7 @@ export class TimeEntriesService {
       .post<{ timeEntry: TimeEntry }>(`${this.apiUrl}/timer/start`, input, {
         withCredentials: true,
       })
-      .pipe(tap(() => this.updates.next()));
+      .pipe(tap(() => this.updates.next('started')));
   }
 
   stop() {
@@ -93,6 +95,6 @@ export class TimeEntriesService {
           withCredentials: true,
         },
       )
-      .pipe(tap(() => this.updates.next()));
+      .pipe(tap(() => this.updates.next('stopped')));
   }
 }

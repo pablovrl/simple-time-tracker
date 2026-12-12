@@ -20,6 +20,7 @@ import { Card } from '../../components/card/card';
 import { MoneyPipe } from '../../pipes/money.pipe';
 import { DashboardService, DashboardSummary } from '../../services/dashboard.service';
 import { TimeEntriesService } from '../../services/time-entries.service';
+import { filter } from 'rxjs';
 
 function localMidnight(value: string) {
   const [year, month, day] = value.split('-').map(Number);
@@ -231,7 +232,9 @@ export class Home {
   };
 
   constructor() {
-    this.entries.changes.pipe(takeUntilDestroyed()).subscribe(() => this.reload());
+    this.entries.changes
+      .pipe(filter((change) => change !== 'started'), takeUntilDestroyed())
+      .subscribe(() => this.reload());
 
     effect(() => {
       const start = this.startDate();
