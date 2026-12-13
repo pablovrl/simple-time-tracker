@@ -1,7 +1,16 @@
 import { DOCUMENT } from '@angular/common';
-import { computed, DestroyRef, effect, inject, Injectable, signal } from '@angular/core';
+import { effect, inject, Injectable, signal } from '@angular/core';
 
-export type ThemePreference = 'light' | 'dark' | 'system';
+export const themePreferences = [
+  'paper',
+  'graphite',
+  'ocean',
+  'sand',
+  'forest',
+  'plum',
+  'midnight',
+] as const;
+export type ThemePreference = (typeof themePreferences)[number];
 
 const storageKey = 'theme';
 
@@ -9,26 +18,13 @@ const storageKey = 'theme';
 export class ThemeService {
   private readonly document = inject(DOCUMENT);
   private readonly window = this.document.defaultView;
-  private readonly systemColorScheme = this.window?.matchMedia?.('(prefers-color-scheme: dark)');
-  private readonly systemPrefersDark = signal(this.systemColorScheme?.matches ?? false);
   private readonly selectedPreference = signal<ThemePreference>(this.readPreference());
 
   readonly preference = this.selectedPreference.asReadonly();
-  readonly activeTheme = computed(() => {
-    const preference = this.preference();
-    return preference === 'system' ? (this.systemPrefersDark() ? 'dark' : 'light') : preference;
-  });
 
   constructor() {
-    const colorScheme = this.systemColorScheme;
-    if (colorScheme) {
-      const onChange = (event: MediaQueryListEvent) => this.systemPrefersDark.set(event.matches);
-      colorScheme.addEventListener('change', onChange);
-      inject(DestroyRef).onDestroy(() => colorScheme.removeEventListener('change', onChange));
-    }
-
     effect(() => {
-      this.document.documentElement.dataset['theme'] = this.activeTheme();
+      this.document.documentElement.dataset['theme'] = this.preference();
     });
   }
 
@@ -44,10 +40,9 @@ export class ThemeService {
   private readPreference(): ThemePreference {
     try {
       const preference = this.window?.localStorage.getItem(storageKey);
-      if (preference === 'light' || preference === 'dark') return preference;
+      return themePreferences.find((theme) => theme === preference) ?? 'paper';
     } catch {
-      // Fall back to the system theme when storage is unavailable.
+      return 'paper';
     }
-    return 'system';
   }
 }

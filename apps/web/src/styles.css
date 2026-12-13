@@ -38,8 +38,14 @@
   --theme-scrim: rgb(0 0 0 / 30%);
 }
 
-:root[data-theme='dark'] {
+:root:is([data-theme='graphite'], [data-theme='plum'], [data-theme='midnight']) {
   color-scheme: dark;
+  --theme-danger: #fca5a5;
+  --theme-on-danger: #171717;
+  --theme-scrim: rgb(0 0 0 / 60%);
+}
+
+:root[data-theme='graphite'] {
   --theme-background: #121212;
   --theme-surface: #1c1c1c;
   --theme-text: #f5f5f5;
@@ -50,9 +56,71 @@
   --theme-on-primary: #171717;
   --theme-secondary: #333333;
   --theme-on-secondary: #f5f5f5;
-  --theme-danger: #fca5a5;
-  --theme-on-danger: #171717;
-  --theme-scrim: rgb(0 0 0 / 60%);
+}
+
+:root[data-theme='ocean'] {
+  --theme-background: #eaf6fa;
+  --theme-surface: #fafdff;
+  --theme-text: #123047;
+  --theme-muted: #436779;
+  --theme-border: #b6d4df;
+  --theme-focus: #075e82;
+  --theme-primary: #075e82;
+  --theme-on-primary: #ffffff;
+  --theme-secondary: #d5edf4;
+  --theme-on-secondary: #123047;
+}
+
+:root[data-theme='sand'] {
+  --theme-background: #f8f0e3;
+  --theme-surface: #fffaf2;
+  --theme-text: #35281f;
+  --theme-muted: #705747;
+  --theme-border: #ddcbbb;
+  --theme-focus: #9c472e;
+  --theme-primary: #9c472e;
+  --theme-on-primary: #ffffff;
+  --theme-secondary: #f1e2ce;
+  --theme-on-secondary: #35281f;
+}
+
+:root[data-theme='forest'] {
+  --theme-background: #edf4ed;
+  --theme-surface: #f9fcf8;
+  --theme-text: #20372b;
+  --theme-muted: #4b6555;
+  --theme-border: #bfcec0;
+  --theme-focus: #286348;
+  --theme-primary: #286348;
+  --theme-on-primary: #ffffff;
+  --theme-secondary: #dcead9;
+  --theme-on-secondary: #20372b;
+}
+
+:root[data-theme='plum'] {
+  --theme-background: #211925;
+  --theme-surface: #2d2133;
+  --theme-text: #f3eaf5;
+  --theme-muted: #c3afc9;
+  --theme-border: #55425e;
+  --theme-focus: #c899da;
+  --theme-primary: #c899da;
+  --theme-on-primary: #291932;
+  --theme-secondary: #44324e;
+  --theme-on-secondary: #f3eaf5;
+}
+
+:root[data-theme='midnight'] {
+  --theme-background: #101827;
+  --theme-surface: #172338;
+  --theme-text: #e6edf7;
+  --theme-muted: #aabbd3;
+  --theme-border: #384b65;
+  --theme-focus: #85b8ff;
+  --theme-primary: #85b8ff;
+  --theme-on-primary: #10213c;
+  --theme-secondary: #263752;
+  --theme-on-secondary: #e6edf7;
 }
 
 @layer base {

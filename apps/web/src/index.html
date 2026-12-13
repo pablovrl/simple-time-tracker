@@ -11,15 +11,11 @@
         try {
           preference = localStorage.getItem('theme');
         } catch {
-          // Use the device preference when storage is unavailable.
+          // Use the default theme when storage is unavailable.
         }
 
-        const theme =
-          preference === 'light' || preference === 'dark'
-            ? preference
-            : window.matchMedia?.('(prefers-color-scheme: dark)').matches
-              ? 'dark'
-              : 'light';
+        const themes = ['paper', 'graphite', 'ocean', 'sand', 'forest', 'plum', 'midnight'];
+        const theme = themes.includes(preference) ? preference : 'paper';
         document.documentElement.dataset.theme = theme;
       })();
     </script>

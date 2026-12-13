@@ -26,9 +26,15 @@ import { ThemeService } from '../../services/theme.service';
 import { filter } from 'rxjs';
 
 const chartPalettes = {
-  light: ['#171717', '#525252', '#8a8a8a', '#bdbdbd', '#333333', '#6e6e6e', '#a3a3a3', '#d4d4d4'],
-  dark: ['#f5f5f5', '#bdbdbd', '#8a8a8a', '#626262', '#dedede', '#a3a3a3', '#757575', '#cfcfcf'],
+  paper: ['#171717', '#525252', '#8a8a8a', '#bdbdbd', '#333333', '#6e6e6e', '#a3a3a3', '#d4d4d4'],
+  graphite: ['#f5f5f5', '#bdbdbd', '#8a8a8a', '#626262', '#dedede', '#a3a3a3', '#757575', '#cfcfcf'],
+  ocean: ['#075e82', '#21939f', '#73bacf', '#314f7a', '#3e79ae', '#138078', '#99d5d7', '#527a8e'],
+  sand: ['#9c472e', '#b17835', '#d79668', '#6f4a36', '#d4b061', '#a85d53', '#e2bda5', '#866331'],
+  forest: ['#286348', '#698b42', '#9bb778', '#385d5a', '#539262', '#768357', '#b2ccb1', '#537647'],
+  plum: ['#c899da', '#ae80bf', '#e0b1ce', '#8e6cb7', '#dcb3ea', '#ac728b', '#f1cadb', '#9c8ed0'],
+  midnight: ['#85b8ff', '#57abca', '#a8a9ef', '#587ad5', '#a0d5e8', '#6d83b3', '#c4d8f8', '#839edb'],
 };
+const darkChartThemes = ['graphite', 'plum', 'midnight'];
 
 function localMidnight(value: string) {
   const [year, month, day] = value.split('-').map(Number);
@@ -192,7 +198,7 @@ export class Home {
   protected readonly chartGrid: ApexGrid = { borderColor: 'var(--theme-border)' };
   protected readonly chartColors = computed(() => [this.taskColors()[0]]);
   protected readonly chartTooltip = computed<ApexTooltip>(() => ({
-    theme: this.theme.activeTheme(),
+    theme: darkChartThemes.includes(this.theme.preference()) ? 'dark' : 'light',
   }));
   protected readonly chartSeries = computed<ApexAxisChartSeries>(() => [
     {
@@ -216,7 +222,7 @@ export class Home {
   protected readonly taskSeries = computed(() =>
     this.taskDistribution().map((task) => task.workedSeconds / 3600),
   );
-  protected readonly taskColors = computed(() => chartPalettes[this.theme.activeTheme()]);
+  protected readonly taskColors = computed(() => chartPalettes[this.theme.preference()]);
   protected readonly taskStroke: ApexStroke = { colors: ['var(--theme-surface)'], width: 2 };
   protected readonly taskLabels = computed(() =>
     this.taskDistribution().map((task) => `${task.title} — ${task.client}`),
