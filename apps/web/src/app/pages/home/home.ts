@@ -8,6 +8,8 @@ import type {
   ApexXAxis,
   ApexYAxis,
   ApexTooltip,
+  ApexGrid,
+  ApexStroke,
 } from 'ng-apexcharts';
 import {
   LucideClock,
@@ -20,7 +22,13 @@ import { Card } from '../../components/card/card';
 import { MoneyPipe } from '../../pipes/money.pipe';
 import { DashboardService, DashboardSummary } from '../../services/dashboard.service';
 import { TimeEntriesService } from '../../services/time-entries.service';
+import { ThemeService } from '../../services/theme.service';
 import { filter } from 'rxjs';
+
+const chartPalettes = {
+  light: ['#171717', '#525252', '#8a8a8a', '#bdbdbd', '#333333', '#6e6e6e', '#a3a3a3', '#d4d4d4'],
+  dark: ['#f5f5f5', '#bdbdbd', '#8a8a8a', '#626262', '#dedede', '#a3a3a3', '#757575', '#cfcfcf'],
+};
 
 function localMidnight(value: string) {
   const [year, month, day] = value.split('-').map(Number);
@@ -97,6 +105,7 @@ function savedDateRange() {
 export class Home {
   private readonly dashboard = inject(DashboardService);
   private readonly entries = inject(TimeEntriesService);
+  private readonly theme = inject(ThemeService);
   private readonly refresh = signal(0);
   private readonly initialRange = savedDateRange();
   protected readonly startDate = signal(this.initialRange.start);
@@ -178,8 +187,13 @@ export class Home {
     height: 280,
     toolbar: { show: false },
     fontFamily: 'inherit',
-    foreColor: '#525252',
+    foreColor: 'var(--theme-muted)',
   };
+  protected readonly chartGrid: ApexGrid = { borderColor: 'var(--theme-border)' };
+  protected readonly chartColors = computed(() => [this.taskColors()[0]]);
+  protected readonly chartTooltip = computed<ApexTooltip>(() => ({
+    theme: this.theme.activeTheme(),
+  }));
   protected readonly chartSeries = computed<ApexAxisChartSeries>(() => [
     {
       name: 'hours worked',
@@ -188,6 +202,8 @@ export class Home {
   ]);
   protected readonly chartXAxis = computed<ApexXAxis>(() => ({
     categories: this.dailyHours().map((day) => day.label),
+    axisBorder: { color: 'var(--theme-border)' },
+    axisTicks: { color: 'var(--theme-border)' },
   }));
   protected readonly chartYAxis: ApexYAxis = {
     min: 0,
@@ -200,16 +216,8 @@ export class Home {
   protected readonly taskSeries = computed(() =>
     this.taskDistribution().map((task) => task.workedSeconds / 3600),
   );
-  protected readonly taskColors = [
-    '#171717',
-    '#525252',
-    '#8a8a8a',
-    '#bdbdbd',
-    '#333333',
-    '#6e6e6e',
-    '#a3a3a3',
-    '#d4d4d4',
-  ];
+  protected readonly taskColors = computed(() => chartPalettes[this.theme.activeTheme()]);
+  protected readonly taskStroke: ApexStroke = { colors: ['var(--theme-surface)'], width: 2 };
   protected readonly taskLabels = computed(() =>
     this.taskDistribution().map((task) => `${task.title} — ${task.client}`),
   );
@@ -218,6 +226,7 @@ export class Home {
     height: 280,
     fontFamily: 'inherit',
     toolbar: { show: false },
+    foreColor: 'var(--theme-text)',
   };
   protected readonly taskTooltip: ApexTooltip = {
     custom: ({ seriesIndex }) => {
@@ -233,7 +242,7 @@ export class Home {
             `<div>${escapeHtml(earning.currency)} ${escapeHtml(new MoneyPipe().transform(earning.amount, earning.currency))}</div>`,
         )
         .join('');
-      return `<div style="padding:12px;background:white;color:#171717">
+      return `<div style="padding:12px">
         <strong>${escapeHtml(task.title)}</strong>
         <div>${escapeHtml(task.client)}</div>
         <div>${Math.floor(seconds / 3600)}h ${Math.floor(seconds / 60) % 60}m ${seconds % 60}s</div>

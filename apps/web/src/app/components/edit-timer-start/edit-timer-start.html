@@ -17,7 +17,7 @@
       />
     </label>
     @if (error()) {
-      <p role="alert" class="text-sm text-red-700">{{ error() }}</p>
+      <p role="alert" class="text-sm text-danger">{{ error() }}</p>
     }
     <div class="flex justify-end gap-4">
       <button
@@ -30,7 +30,7 @@
       </button>
       <button
         type="submit"
-        class="min-h-11 cursor-pointer border px-3 py-2 disabled:opacity-50"
+        class="min-h-11 cursor-pointer border border-primary bg-primary px-3 py-2 text-on-primary disabled:opacity-50"
         [disabled]="saving()"
       >
         {{ saving() ? 'saving…' : 'save changes' }}

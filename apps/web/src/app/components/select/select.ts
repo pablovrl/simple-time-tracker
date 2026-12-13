@@ -20,7 +20,7 @@ export interface SelectItem {
   ],
   host: {
     class:
-      'relative block min-w-0 [&_select]:h-11 [&_select]:w-full [&_select]:min-w-0 [&_select]:appearance-none [&_select]:border [&_select]:bg-white [&_select]:py-2 [&_select]:pr-10 [&_select]:pl-3 [&_select:disabled]:cursor-not-allowed [&_select:disabled]:opacity-50',
+      'relative block min-w-0 [&_select]:h-11 [&_select]:w-full [&_select]:min-w-0 [&_select]:appearance-none [&_select]:border [&_select]:border-muted [&_select]:bg-surface [&_select]:py-2 [&_select]:pr-10 [&_select]:pl-3 [&_select:disabled]:cursor-not-allowed [&_select:disabled]:opacity-50',
   },
 })
 export class Select implements ControlValueAccessor {

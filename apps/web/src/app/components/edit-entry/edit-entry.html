@@ -17,7 +17,7 @@
         <app-select [items]="taskOptions()" formControlName="taskId" [required]="true" />
       </label>
       @if (tasksError()) {
-        <p role="alert" class="text-sm">
+        <p role="alert" class="text-sm text-danger">
           unable to load other tasks.
           <button type="button" class="cursor-pointer underline" (click)="loadTasks()">
             try again
@@ -27,7 +27,7 @@
       <label class="flex flex-col gap-1">
         <span>description (optional)</span>
         <textarea
-          class="border px-3 py-2"
+          class="border border-muted bg-surface px-3 py-2"
           rows="3"
           maxlength="10000"
           formControlName="description"
@@ -41,7 +41,7 @@
         <span>ended</span>
         <input appInput type="datetime-local" step="60" formControlName="endedAt" required />
       </label>
-      <p class="text-xs text-gray-500">
+      <p class="text-xs text-muted">
         dates use your local time.
         {{
           entry()
@@ -51,13 +51,13 @@
       </p>
     </fieldset>
     @if (submitted() && form.invalid) {
-      <p role="alert" class="text-sm text-red-700">
+      <p role="alert" class="text-sm text-danger">
         select a task and valid dates. ended must not be before started. description must be at most
         10000 characters.
       </p>
     }
     @if (error()) {
-      <p role="alert" class="text-sm text-red-700">{{ error() }}</p>
+      <p role="alert" class="text-sm text-danger">{{ error() }}</p>
     }
     <div class="flex justify-end gap-4">
       <button
@@ -70,7 +70,7 @@
       </button>
       <button
         type="submit"
-        class="min-h-11 cursor-pointer border px-3 py-2 disabled:opacity-50"
+        class="min-h-11 cursor-pointer border border-primary bg-primary px-3 py-2 text-on-primary disabled:opacity-50"
         [disabled]="saving()"
       >
         {{ saving() ? 'saving…' : entry() ? 'save changes' : 'create entry' }}

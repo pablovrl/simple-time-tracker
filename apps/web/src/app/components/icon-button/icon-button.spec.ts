@@ -37,7 +37,7 @@ describe('IconButton', () => {
     expect(edit.querySelector('span')?.textContent).toBe('icon');
     expect(edit.getAttribute('aria-label')).toBe('edit');
     expect(remove.classList.contains('size-8')).toBe(true);
-    expect(remove.classList.contains('text-red-700')).toBe(true);
+    expect(remove.classList.contains('text-danger')).toBe(true);
     edit.click();
     remove.click();
     expect(fixture.componentInstance.clicks).toBe(1);

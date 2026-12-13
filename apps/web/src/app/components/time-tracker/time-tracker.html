@@ -2,7 +2,7 @@
   class="grid min-w-0 grid-cols-[minmax(0,1fr)_auto_auto] items-center gap-3 sm:grid-cols-[minmax(0,1fr)_auto_auto_auto]"
 >
   <input
-    class="col-span-3 min-h-11 min-w-0 w-full focus:outline-none sm:col-span-1"
+    class="col-span-3 min-h-11 min-w-0 w-full placeholder:text-muted sm:col-span-1"
     type="text"
     placeholder="what are you working on?"
     aria-label="what are you working on?"
@@ -35,7 +35,7 @@
   }
   <button
     type="button"
-    class="flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-full border disabled:cursor-not-allowed disabled:opacity-50"
+    class="flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-full border border-muted bg-secondary text-on-secondary disabled:cursor-not-allowed disabled:opacity-50"
     [attr.aria-label]="activeEntry() ? 'stop timer' : 'select a task'"
     [attr.aria-busy]="pending() || restoring()"
     [disabled]="pending() || restoring() || !!editingStart() || (!activeEntry() && !!actionError())"
@@ -49,8 +49,8 @@
   </button>
 </div>
 @if (actionError(); as message) {
-  <div class="absolute inset-x-0 top-full z-10 mt-2 border bg-white p-2">
-    <p role="alert">{{ message }}</p>
+  <div class="absolute inset-x-0 top-full z-10 mt-2 border border-border bg-surface p-2">
+    <p role="alert" class="text-danger">{{ message }}</p>
     <button
       type="button"
       class="cursor-pointer underline disabled:cursor-not-allowed disabled:opacity-50"
@@ -66,7 +66,7 @@
     id="available-tasks"
     animate.enter="task-picker-enter"
     animate.leave="task-picker-leave"
-    class="absolute inset-x-0 top-full z-10 mt-2 border bg-white p-2 shadow-sm"
+    class="absolute inset-x-0 top-full z-10 mt-2 border border-border bg-surface p-2 shadow-sm"
     aria-label="available tasks"
   >
     <div class="max-h-36 overflow-y-auto" [attr.aria-busy]="loading()">
@@ -75,25 +75,25 @@
         <div aria-hidden="true" class="motion-safe:animate-pulse">
           @for (row of [1, 2, 3]; track row) {
             <div class="flex min-h-11 items-center gap-2 p-2">
-              <span class="h-4 w-1/2 rounded bg-gray-100"></span>
-              <span class="h-3 w-1/4 rounded bg-gray-100"></span>
+              <span class="h-4 w-1/2 rounded bg-secondary"></span>
+              <span class="h-3 w-1/4 rounded bg-secondary"></span>
             </div>
           }
         </div>
       } @else {
         @if (error()) {
-          <p role="alert">unable to load tasks.</p>
+          <p role="alert" class="text-danger">unable to load tasks.</p>
           <button type="button" class="underline" (click)="loadTasks()">try again</button>
         }
         @if (tasksLoaded()) {
           @for (task of filteredTasks(); track task.id) {
             <button
               type="button"
-              class="flex min-h-11 w-full cursor-pointer flex-wrap items-center gap-x-2 p-2 text-left break-words hover:bg-gray-100 focus-visible:outline-2"
+              class="flex min-h-11 w-full cursor-pointer flex-wrap items-center gap-x-2 p-2 text-left break-words hover:bg-secondary hover:text-on-secondary focus-visible:outline-offset-[-2px]"
               (click)="select(task)"
             >
               <span>{{ task.title }}</span>
-              <span class="text-sm text-gray-500">— {{ task.client }}</span>
+              <span class="text-sm text-muted">— {{ task.client }}</span>
             </button>
           } @empty {
             <p role="status">no tasks available.</p>
@@ -103,7 +103,7 @@
     </div>
     <button
       type="button"
-      class="mt-2 min-h-11 w-full cursor-pointer border-t p-2 text-left hover:bg-gray-100 focus-visible:outline-2"
+      class="mt-2 min-h-11 w-full cursor-pointer border-t border-border p-2 text-left hover:bg-secondary hover:text-on-secondary"
       (click)="openCreateTask()"
     >
       create new task

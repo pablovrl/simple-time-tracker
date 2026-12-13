@@ -29,7 +29,7 @@
   @for (preset of datePresets; track preset) {
     <button
       type="button"
-      class="min-h-11 cursor-pointer border px-3 py-1 text-sm aria-pressed:bg-black aria-pressed:text-white"
+      class="min-h-11 cursor-pointer border border-muted bg-secondary px-3 py-1 text-sm text-on-secondary aria-pressed:border-primary aria-pressed:bg-primary aria-pressed:text-on-primary"
       [attr.aria-pressed]="activePreset() === preset"
       (click)="selectPreset(preset)"
     >
@@ -40,12 +40,12 @@
 
 <section class="relative mt-6" aria-label="summary" [attr.aria-busy]="loading()">
   @if (loading() && summary() && !invalidRange()) {
-    <p class="absolute right-0 bottom-full text-xs text-gray-500" role="status">
+    <p class="absolute right-0 bottom-full text-xs text-muted" role="status">
       updating summary…
     </p>
   }
   @if (error()) {
-    <p role="alert">
+    <p role="alert" class="text-danger">
       unable to load summary.
       @if (summary()) {
         showing the previous results.
@@ -54,7 +54,7 @@
     <button type="button" class="cursor-pointer underline" (click)="reload()">try again</button>
   }
   @if (invalidRange()) {
-    <p role="alert">select a valid date range.</p>
+    <p role="alert" class="text-danger">select a valid date range.</p>
   } @else if (loading() && !summary()) {
     <p role="status">loading summary…</p>
   } @else if (summary(); as totals) {
@@ -113,10 +113,11 @@
           [chart]="chart"
           [xaxis]="chartXAxis()"
           [yaxis]="chartYAxis"
-          [colors]="['#171717']"
+          [colors]="chartColors()"
+          [tooltip]="chartTooltip()"
           [dataLabels]="{ enabled: false }"
           [plotOptions]="{ bar: { columnWidth: '45%', borderRadius: 3 } }"
-          [grid]="{ borderColor: '#e5e5e5' }"
+          [grid]="chartGrid"
         />
       </app-card>
       <app-card class="block min-w-0 [&>div]:h-full">
@@ -126,7 +127,8 @@
             [series]="taskSeries()"
             [labels]="taskLabels()"
             [chart]="taskChart"
-            [colors]="taskColors"
+            [colors]="taskColors()"
+            [stroke]="taskStroke"
             [tooltip]="taskTooltip"
             [legend]="{ position: 'bottom' }"
             [dataLabels]="{ enabled: false }"

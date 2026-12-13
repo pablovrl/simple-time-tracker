@@ -1,5 +1,17 @@
 <div class="mx-auto w-full max-w-5xl px-4 pb-6 sm:px-6 lg:px-8">
   <nav class="flex flex-wrap justify-end gap-x-4 py-2" aria-label="main navigation">
+    <label class="inline-flex min-h-11 items-center gap-2">
+      <span>theme</span>
+      <select
+        class="min-h-11 cursor-pointer border border-muted bg-surface px-2"
+        [ngModel]="theme.preference()"
+        (ngModelChange)="theme.setPreference($event)"
+      >
+        <option value="light">Light</option>
+        <option value="dark">Dark</option>
+        <option value="system">System</option>
+      </select>
+    </label>
     <a routerLink="/" class="inline-flex min-h-11 items-center underline">home</a>
     <a routerLink="/entries" class="inline-flex min-h-11 items-center underline">entries</a>
     <a routerLink="/tasks" class="inline-flex min-h-11 items-center underline">tasks</a>

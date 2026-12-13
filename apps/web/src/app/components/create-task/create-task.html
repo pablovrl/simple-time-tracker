@@ -27,7 +27,7 @@
             aria-describedby="hourly-rate-help"
             required
           />
-          <span id="hourly-rate-help" class="text-xs text-gray-500"
+          <span id="hourly-rate-help" class="text-xs text-muted"
             >use a dot for decimals, up to 6 places.</span
           >
         </label>
@@ -39,7 +39,7 @@
       <label class="flex flex-col gap-1">
         <span>description (optional)</span>
         <textarea
-          class="border px-3 py-2"
+          class="border border-muted bg-surface px-3 py-2"
           formControlName="description"
           rows="3"
           maxlength="10000"
@@ -47,12 +47,12 @@
       </label>
     </fieldset>
     @if (submitted() && form.invalid) {
-      <p role="alert" class="text-sm text-red-700">
+      <p role="alert" class="text-sm text-danger">
         enter a title, client, valid hourly rate and currency.
       </p>
     }
     @if (error()) {
-      <p role="alert" class="text-sm text-red-700">unable to create task. please try again.</p>
+      <p role="alert" class="text-sm text-danger">unable to create task. please try again.</p>
     }
     <div class="flex justify-end gap-4">
       <button
@@ -65,7 +65,7 @@
       </button>
       <button
         type="submit"
-        class="min-h-11 cursor-pointer border px-3 py-2 disabled:cursor-not-allowed disabled:opacity-50"
+        class="min-h-11 cursor-pointer border border-primary bg-primary px-3 py-2 text-on-primary disabled:cursor-not-allowed disabled:opacity-50"
         [disabled]="saving()"
       >
         {{ saving() ? 'creating…' : 'create task' }}

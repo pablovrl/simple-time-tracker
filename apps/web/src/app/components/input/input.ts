@@ -5,7 +5,7 @@ import { Component } from '@angular/core';
   template: '',
   host: {
     class:
-      'h-11 min-w-0 border px-3 py-2 disabled:cursor-not-allowed disabled:opacity-50',
+      'h-11 min-w-0 border border-muted bg-surface px-3 py-2 disabled:cursor-not-allowed disabled:opacity-50',
   },
 })
 export class Input {}

@@ -1,7 +1,7 @@
 <div class="mb-2 flex justify-end">
   <button
     type="button"
-    class="min-h-11 cursor-pointer border px-3 py-1"
+    class="min-h-11 cursor-pointer border border-primary bg-primary px-3 py-1 text-on-primary"
     (click)="showCreateTask.set(true)"
   >
     new task
@@ -11,7 +11,7 @@
   @if (loading()) {
     <p role="status">loading tasks…</p>
   } @else if (error()) {
-    <p role="alert">unable to load tasks.</p>
+    <p role="alert" class="text-danger">unable to load tasks.</p>
     <button type="button" class="cursor-pointer underline" (click)="loadTasks()">try again</button>
   } @else {
     <div class="overflow-x-auto" role="region" aria-label="tasks" tabindex="0">
