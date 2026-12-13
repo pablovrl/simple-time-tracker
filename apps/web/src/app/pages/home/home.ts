@@ -234,7 +234,9 @@ export class Home {
     toolbar: { show: false },
     foreColor: 'var(--theme-text)',
   };
-  protected readonly taskTooltip: ApexTooltip = {
+  protected readonly taskTooltip = computed<ApexTooltip>(() => ({
+    ...this.chartTooltip(),
+    fillSeriesColor: false,
     custom: ({ seriesIndex }) => {
       const task = this.taskDistribution()[seriesIndex];
       if (!task) return '';
@@ -254,7 +256,7 @@ export class Home {
         <div>${Math.floor(seconds / 3600)}h ${Math.floor(seconds / 60) % 60}m ${seconds % 60}s</div>
         <div>${percentage.toFixed(1)}%</div>${money}</div>`;
     },
-  };
+  }));
 
   constructor() {
     this.entries.changes
