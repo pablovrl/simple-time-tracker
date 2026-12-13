@@ -1,5 +1,5 @@
 import { DOCUMENT } from '@angular/common';
-import { effect, inject, Injectable, signal } from '@angular/core';
+import { afterNextRender, effect, inject, Injectable, Injector, signal } from '@angular/core';
 
 export const themePreferences = [
   'paper',
@@ -16,6 +16,7 @@ const storageKey = 'theme';
 
 @Injectable({ providedIn: 'root' })
 export class ThemeService {
+  private readonly injector = inject(Injector);
   private readonly document = inject(DOCUMENT);
   private readonly window = this.document.defaultView;
   private readonly selectedPreference = signal<ThemePreference>(this.readPreference());
@@ -28,7 +29,37 @@ export class ThemeService {
     });
   }
 
-  setPreference(preference: ThemePreference) {
+  setPreference(preference: ThemePreference, trigger: HTMLElement) {
+    if (preference === this.preference()) return;
+
+    const reduceMotion = this.window?.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+    if (!this.document.startViewTransition || reduceMotion) {
+      this.applyPreference(preference);
+      return;
+    }
+
+    const root = this.document.documentElement;
+    const bounds = trigger.getBoundingClientRect();
+    const x = bounds.left + bounds.width / 2;
+    const y = bounds.top + bounds.height / 2;
+    const radius = Math.hypot(
+      Math.max(x, root.clientWidth - x),
+      Math.max(y, root.clientHeight - y),
+    );
+    root.style.setProperty('--theme-reveal-origin', `${x}px ${y}px`);
+    root.style.setProperty('--theme-reveal-radius', `${radius}px`);
+
+    const transition = this.document.startViewTransition(() => {
+      this.applyPreference(preference);
+      return new Promise<void>((resolve) => {
+        afterNextRender(() => resolve(), { injector: this.injector });
+      });
+    });
+    // The preference still changes if the browser skips the animation.
+    void transition.ready.catch(() => {});
+  }
+
+  private applyPreference(preference: ThemePreference) {
     this.selectedPreference.set(preference);
     try {
       this.window?.localStorage.setItem(storageKey, preference);

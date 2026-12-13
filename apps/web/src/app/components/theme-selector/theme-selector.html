@@ -47,7 +47,7 @@
         type="button"
         class="flex min-h-11 w-full cursor-pointer items-center gap-2 rounded-md px-2 text-sm capitalize hover:bg-secondary hover:text-on-secondary focus-visible:outline-offset-[-2px]"
         [attr.aria-pressed]="theme.preference() === option"
-        (click)="theme.setPreference(option); dropdown.open = false; trigger.focus()"
+        (click)="theme.setPreference(option, trigger); dropdown.open = false; trigger.focus()"
       >
         <ng-container
           [ngTemplateOutlet]="themeIcon"

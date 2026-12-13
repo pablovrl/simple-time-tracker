@@ -141,3 +141,22 @@ app-home apx-chart .apexcharts-tooltip {
   --apx-tt-color: var(--theme-text);
   --apx-tt-color-muted: var(--theme-muted);
 }
+
+::view-transition-old(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+::view-transition-new(root) {
+  animation: theme-reveal 400ms ease-out both;
+  mix-blend-mode: normal;
+}
+
+@keyframes theme-reveal {
+  from {
+    clip-path: circle(0 at var(--theme-reveal-origin));
+  }
+  to {
+    clip-path: circle(var(--theme-reveal-radius) at var(--theme-reveal-origin));
+  }
+}
