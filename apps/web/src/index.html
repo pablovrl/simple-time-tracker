@@ -5,6 +5,24 @@
     <title>Simple Time Tracker</title>
     <base href="/" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <script>
+      (() => {
+        let preference;
+        try {
+          preference = localStorage.getItem('theme');
+        } catch {
+          // Use the device preference when storage is unavailable.
+        }
+
+        const theme =
+          preference === 'light' || preference === 'dark'
+            ? preference
+            : window.matchMedia?.('(prefers-color-scheme: dark)').matches
+              ? 'dark'
+              : 'light';
+        document.documentElement.dataset.theme = theme;
+      })();
+    </script>
   </head>
   <body>
     <app-root>
@@ -15,7 +33,7 @@
       >
         <div>
           <h1 style="font-size: 24px; font-weight: 400">simple time tracker</h1>
-          <p style="font-size: 14px; color: #6b7280">loading your app…</p>
+          <p style="font-size: 14px; color: var(--theme-muted, #6b7280)">loading your app…</p>
         </div>
       </div>
     </app-root>
