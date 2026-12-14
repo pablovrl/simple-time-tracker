@@ -6,10 +6,11 @@
   (cancel)="onCancel($event)"
   (click)="onBackdropClick($event)"
 >
-  <div class="flex justify-end">
+  <header class="mb-4 flex items-center justify-between gap-3">
+    <h2 class="text-xl">{{ label() }}</h2>
     <button
       type="button"
-      class="flex size-11 cursor-pointer items-center justify-center disabled:cursor-not-allowed disabled:opacity-50"
+      class="flex size-11 shrink-0 cursor-pointer items-center justify-center disabled:cursor-not-allowed disabled:opacity-50"
       aria-label="close modal"
       (click)="close()"
       [disabled]="!dismissible()"
@@ -17,7 +18,7 @@
     >
       <svg lucideX [size]="20" aria-hidden="true"></svg>
     </button>
-  </div>
+  </header>
   <div class="min-h-32">
     <ng-content />
   </div>

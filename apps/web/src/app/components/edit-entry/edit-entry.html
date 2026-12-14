@@ -10,7 +10,6 @@
     (ngSubmit)="save()"
     [attr.aria-busy]="saving()"
   >
-    <h2 class="text-xl">{{ entry() ? 'edit entry' : 'new entry' }}</h2>
     <fieldset class="flex min-w-0 flex-col gap-4" [disabled]="saving()">
       <label class="flex min-w-0 flex-col gap-1">
         <span>task</span>

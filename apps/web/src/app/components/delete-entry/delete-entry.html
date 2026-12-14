@@ -1,6 +1,5 @@
-<app-modal #modal label="delete entry" [dismissible]="!deleting()" (closed)="dismissed.emit()">
+<app-modal #modal label="delete entry?" [dismissible]="!deleting()" (closed)="dismissed.emit()">
   <div class="flex flex-col gap-4" [attr.aria-busy]="deleting()">
-    <h2 class="text-xl">delete entry?</h2>
     <dl class="flex flex-col gap-2 text-sm">
       <div>
         <dt class="text-muted">task</dt>
