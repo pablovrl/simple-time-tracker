@@ -1,6 +1,7 @@
-import { Component, computed, DestroyRef, ElementRef, inject, OnInit, signal } from '@angular/core';
+import { Component, computed, DestroyRef, effect, ElementRef, inject, OnInit, signal } from '@angular/core';
 import { HttpErrorResponse } from '@angular/common/http';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { Title } from '@angular/platform-browser';
 import { LucidePlay, LucideSquare } from '@lucide/angular';
 import { interval } from 'rxjs';
 import { Task, TasksService } from '../../services/tasks.service';
@@ -9,6 +10,8 @@ import { MoneyPipe } from '../../pipes/money.pipe';
 import { CreateTask } from '../create-task/create-task';
 import { EditTimerStart } from '../edit-timer-start/edit-timer-start';
 import { Skeleton } from '../skeleton/skeleton';
+
+const DEFAULT_TITLE = 'simple time tracker';
 
 @Component({
   selector: 'app-time-tracker',
@@ -44,6 +47,17 @@ export class TimeTracker implements OnInit {
   protected readonly amount = computed(() => this.calculateAmount());
   private readonly tasks = this.service.tasks;
   protected readonly filteredTasks = computed(() => this.filterTasks());
+
+  constructor() {
+    const title = inject(Title);
+    effect(() => {
+      const entry = this.activeEntry();
+      title.setTitle(
+        entry ? `${entry.taskTitle || entry.description} — ${this.elapsed()}` : DEFAULT_TITLE,
+      );
+    });
+    this.destroyRef.onDestroy(() => title.setTitle(DEFAULT_TITLE));
+  }
 
   ngOnInit() {
     this.restore();

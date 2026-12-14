@@ -15,18 +15,15 @@ export const routes: Routes = [
     children: [
       {
         path: 'tasks',
-        title: 'tasks',
         loadComponent: () => import('./pages/tasks/tasks').then((module) => module.Tasks),
       },
       {
         path: '',
         pathMatch: 'full',
-        title: 'simple time tracker',
         loadComponent: () => import('./pages/home/home').then((module) => module.Home),
       },
       {
         path: 'entries',
-        title: 'entries',
         loadComponent: () => import('./pages/entries/entries').then((module) => module.Entries),
       },
     ],
