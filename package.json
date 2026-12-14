@@ -12,6 +12,7 @@
     "dev:api": "npm run start:dev -w api",
     "dev:web": "npm run start -w web",
     "build": "npm run build --workspaces",
+    "test:api": "bash apps/api/test/run.sh",
     "test:web": "npm run test -w web"
   },
   "repository": {

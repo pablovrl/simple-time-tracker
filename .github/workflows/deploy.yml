@@ -1,4 +1,4 @@
-name: Build and deploy
+name: Test, build and deploy
 
 on:
   push:
@@ -50,7 +50,7 @@ jobs:
             fi
             while IFS= read -r -d '' file; do
               case "$file" in
-                apps/api/*|.dockerignore) api=true ;;
+                apps/api/*|.dockerignore|compose.test.yml) api=true ;;
                 apps/web/*|firebase.json|.firebaserc|public/*) web=true ;;
                 package.json|package-lock.json|.github/workflows/deploy.yml)
                   api=true
@@ -63,7 +63,7 @@ jobs:
           echo "web=$web" >> "$GITHUB_OUTPUT"
 
   verify:
-    name: build
+    name: test and build
     needs: changes
     if: needs.changes.outputs.api == 'true' || needs.changes.outputs.web == 'true'
     runs-on: ubuntu-latest
@@ -80,8 +80,10 @@ jobs:
 
       - run: npm install --global npm@12.2.2
       - run: npm ci
-      - run: npm run build -w api
+      - run: npm run test:api
         if: needs.changes.outputs.api == 'true'
+      - run: npm run test:web
+        if: needs.changes.outputs.web == 'true'
       - run: npm run build -w web
         if: needs.changes.outputs.web == 'true'
 

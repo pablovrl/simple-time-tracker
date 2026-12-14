@@ -46,6 +46,16 @@ Build both applications:
 npm run build
 ```
 
+## Tests
+
+Run API integration tests from the repository root with `npm run test:api`.
+They require Bash and a running Docker Engine with Docker Compose. The command
+builds the API, starts a disposable PostgreSQL container, applies the Drizzle
+migrations, runs the tests, and removes the container and its data afterward.
+It does not use an `.env` file or a development database.
+
+Run frontend tests with `npm run test:web`.
+
 ## Database
 
 The API uses PostgreSQL with Drizzle ORM. The schema is defined in
