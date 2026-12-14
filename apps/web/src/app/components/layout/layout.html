@@ -1,16 +1,33 @@
-<div class="mx-auto w-full max-w-5xl px-4 pb-6 sm:px-6 lg:px-8">
-  <nav class="flex flex-wrap justify-end gap-x-4 py-2" aria-label="main navigation">
-    <app-theme-selector />
-    <a routerLink="/" class="inline-flex min-h-11 items-center underline">home</a>
-    <a routerLink="/entries" class="inline-flex min-h-11 items-center underline">entries</a>
-    <a routerLink="/tasks" class="inline-flex min-h-11 items-center underline">tasks</a>
-    <a href="/login" class="inline-flex min-h-11 items-center underline" (click)="logout($event)"
-      >log out</a
-    >
-  </nav>
-  <div class="mt-2 mb-6 flex min-w-0 flex-col gap-4 xl:flex-row xl:items-center xl:justify-between">
-    <h1 class="shrink-0 text-2xl sm:text-3xl">simple time tracker</h1>
-    <app-time-tracker class="w-full min-w-0 xl:max-w-xl" />
+<div class="app-layout">
+  <aside class="sidebar">
+    <h1 class="brand text-lg sm:text-2xl">simple time tracker</h1>
+    <nav class="navigation" aria-label="main navigation">
+      <a
+        routerLink="/"
+        routerLinkActive
+        [routerLinkActiveOptions]="{ exact: true }"
+        ariaCurrentWhenActive="page"
+      >
+        home
+      </a>
+      <a routerLink="/entries" routerLinkActive ariaCurrentWhenActive="page">entries</a>
+      <a routerLink="/tasks" routerLinkActive ariaCurrentWhenActive="page">tasks</a>
+    </nav>
+    <div class="actions">
+      <app-theme-selector class="theme-selector" />
+      <a
+        href="/login"
+        class="logout inline-flex min-h-11 items-center text-sm whitespace-nowrap text-muted hover:text-text hover:underline"
+        (click)="logout($event)"
+        >log out</a
+      >
+    </div>
+  </aside>
+
+  <div class="workspace min-w-0">
+    <app-time-tracker class="block w-full min-w-0" />
+    <main class="mt-4 min-w-0">
+      <router-outlet />
+    </main>
   </div>
-  <router-outlet />
 </div>

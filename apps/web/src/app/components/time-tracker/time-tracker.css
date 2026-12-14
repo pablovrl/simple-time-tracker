@@ -1,3 +1,10 @@
+:host {
+  border: 1px solid var(--theme-border);
+  border-radius: 0.75rem;
+  background: var(--theme-surface);
+  padding: 0.5rem 0.75rem;
+}
+
 .task-picker-enter {
   animation: task-picker-in 150ms ease-out;
 }
