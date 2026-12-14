@@ -2,7 +2,7 @@ import { Component, DestroyRef, inject, OnInit, signal } from '@angular/core';
 import { DatePipe } from '@angular/common';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { TimeEntry, TimeEntriesService } from '../../services/time-entries.service';
-import { Card } from '../../components/card/card';
+import { DataTable } from '../../components/data-table/data-table';
 import { MoneyPipe } from '../../pipes/money.pipe';
 import { LucidePencil, LucideTrash2 } from '@lucide/angular';
 import { EditEntry } from '../../components/edit-entry/edit-entry';
@@ -12,7 +12,7 @@ import { IconButton } from '../../components/icon-button/icon-button';
 @Component({
   selector: 'app-entries',
   imports: [
-    Card,
+    DataTable,
     DatePipe,
     MoneyPipe,
     LucidePencil,

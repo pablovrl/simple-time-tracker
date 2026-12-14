@@ -7,7 +7,7 @@
     new entry
   </button>
 </div>
-<app-card>
+<app-data-table>
   @if (loading()) {
     <p role="status">loading entries…</p>
   } @else if (error()) {
@@ -24,21 +24,21 @@
             <th scope="col">client</th>
             <th scope="col">started</th>
             <th scope="col">ended</th>
-            <th scope="col">duration</th>
-            <th scope="col">amount</th>
+            <th class="table-number" scope="col">duration</th>
+            <th class="table-number" scope="col">amount</th>
             <th scope="col"><span class="sr-only">actions</span></th>
           </tr>
         </thead>
         <tbody>
           @for (entry of entries(); track entry.id) {
-            <tr>
+            <tr class="table-row">
               <td>{{ entry.description || entry.taskTitle || '—' }}</td>
               <td>{{ entry.client || '—' }}</td>
               <td>{{ entry.startedAt | date: 'short' }}</td>
               <td>{{ entry.endedAt ? (entry.endedAt | date: 'short') : '—' }}</td>
-              <td>{{ duration(entry) }}</td>
-              <td>{{ entry.amount | money: entry.currency }}</td>
-              <td class="py-1 text-right">
+              <td class="table-number">{{ duration(entry) }}</td>
+              <td class="table-number">{{ entry.amount | money: entry.currency }}</td>
+              <td class="text-right">
                 <div class="flex justify-end gap-2">
                   <button
                     appIconButton
@@ -96,7 +96,7 @@
       </nav>
     }
   }
-</app-card>
+</app-data-table>
 
 @if (editingEntry(); as entry) {
   <app-edit-entry [entry]="entry" (dismissed)="editingEntry.set(null)" />

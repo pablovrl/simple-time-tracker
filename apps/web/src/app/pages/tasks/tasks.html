@@ -7,7 +7,7 @@
     new task
   </button>
 </div>
-<app-card>
+<app-data-table>
   @if (loading()) {
     <p role="status">loading tasks…</p>
   } @else if (error()) {
@@ -20,17 +20,17 @@
           <tr>
             <th scope="col">task</th>
             <th scope="col">client</th>
-            <th scope="col">hourly rate</th>
+            <th class="table-number" scope="col">hourly rate</th>
             <th scope="col">currency</th>
             <th scope="col">created</th>
           </tr>
         </thead>
         <tbody>
           @for (task of tasks(); track task.id) {
-            <tr>
+            <tr class="table-row">
               <td>{{ task.title }}</td>
               <td>{{ task.client }}</td>
-              <td>{{ task.hourlyRate | money: task.currency }}</td>
+              <td class="table-number">{{ task.hourlyRate | money: task.currency }}</td>
               <td>{{ task.currency }}</td>
               <td>{{ task.createdAt | date: 'short' }}</td>
             </tr>
@@ -43,7 +43,7 @@
       </table>
     </div>
   }
-</app-card>
+</app-data-table>
 @if (showCreateTask()) {
   <app-create-task (created)="onCreated()" (dismissed)="showCreateTask.set(false)" />
 }

@@ -1,0 +1,26 @@
+app-data-table :is(th, td) {
+  padding: 0.625rem 0.75rem;
+}
+
+app-data-table th {
+  border-bottom: 1px solid var(--theme-border);
+  color: var(--theme-muted);
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+app-data-table .table-row + .table-row td {
+  border-top: 1px solid var(--theme-border);
+}
+
+app-data-table .table-number {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+@media (hover: hover) {
+  app-data-table .table-row:hover td {
+    background-color: color-mix(in srgb, var(--theme-secondary) 80%, var(--theme-surface));
+  }
+}

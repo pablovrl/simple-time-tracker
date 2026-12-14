@@ -2,13 +2,13 @@ import { Component, DestroyRef, inject, OnInit, signal } from '@angular/core';
 import { DatePipe } from '@angular/common';
 import { MoneyPipe } from '../../pipes/money.pipe';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { Card } from '../../components/card/card';
+import { DataTable } from '../../components/data-table/data-table';
 import { CreateTask } from '../../components/create-task/create-task';
 import { TasksService } from '../../services/tasks.service';
 
 @Component({
   selector: 'app-tasks',
-  imports: [Card, CreateTask, DatePipe, MoneyPipe],
+  imports: [DataTable, CreateTask, DatePipe, MoneyPipe],
   templateUrl: './tasks.html',
 })
 export class Tasks implements OnInit {
