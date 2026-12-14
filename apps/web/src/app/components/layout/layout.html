@@ -14,7 +14,7 @@
       <a routerLink="/tasks" routerLinkActive ariaCurrentWhenActive="page">tasks</a>
     </nav>
     <div class="actions">
-      <app-theme-selector class="theme-selector" />
+      <app-theme-selector class="theme-selector" [opensUpOnDesktop]="true" />
       <a
         href="/login"
         class="logout inline-flex min-h-11 items-center text-sm whitespace-nowrap text-muted hover:text-text hover:underline"

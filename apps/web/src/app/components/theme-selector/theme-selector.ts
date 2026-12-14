@@ -1,5 +1,5 @@
 import { NgTemplateOutlet } from '@angular/common';
-import { Component, inject } from '@angular/core';
+import { Component, inject, input } from '@angular/core';
 import {
   LucideCheck,
   LucideChevronDown,
@@ -38,6 +38,7 @@ import { themePreferences, ThemeService } from '../../services/theme.service';
   templateUrl: './theme-selector.html',
 })
 export class ThemeSelector {
+  readonly opensUpOnDesktop = input(false);
   protected readonly theme = inject(ThemeService);
   protected readonly options = themePreferences;
 }
