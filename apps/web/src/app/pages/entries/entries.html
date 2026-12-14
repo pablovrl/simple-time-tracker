@@ -1,4 +1,7 @@
-<div class="mb-2 flex justify-end">
+<div class="mb-2 flex items-center justify-end gap-3">
+  @if (loading()) {
+    <p class="text-xs text-muted" [class.sr-only]="!loaded()" role="status">loading entries…</p>
+  }
   <button
     type="button"
     class="min-h-11 cursor-pointer border border-primary bg-primary px-3 py-1 text-on-primary"
@@ -8,15 +11,20 @@
   </button>
 </div>
 <app-data-table>
-  @if (loading()) {
-    <p role="status">loading entries…</p>
-  } @else if (error()) {
+  @if (error()) {
     <p role="alert" class="text-danger">unable to load entries.</p>
     <button type="button" class="cursor-pointer underline" (click)="loadEntries()">
       try again
     </button>
-  } @else {
-    <div class="overflow-x-auto" role="region" aria-label="time entries" tabindex="0">
+  }
+  @if (!error() || loaded()) {
+    <div
+      class="overflow-x-auto"
+      role="region"
+      aria-label="time entries"
+      [attr.aria-busy]="loading()"
+      tabindex="0"
+    >
       <table class="w-full min-w-[48rem] text-left">
         <thead>
           <tr>
@@ -29,49 +37,53 @@
             <th scope="col"><span class="sr-only">actions</span></th>
           </tr>
         </thead>
-        <tbody>
-          @for (entry of entries(); track entry.id) {
-            <tr class="table-row">
-              <td>{{ entry.description || entry.taskTitle || '—' }}</td>
-              <td>{{ entry.client || '—' }}</td>
-              <td>{{ entry.startedAt | date: 'short' }}</td>
-              <td>{{ entry.endedAt ? (entry.endedAt | date: 'short') : '—' }}</td>
-              <td class="table-number">{{ duration(entry) }}</td>
-              <td class="table-number">{{ entry.amount | money: entry.currency }}</td>
-              <td class="text-right">
-                <div class="flex justify-end gap-2">
-                  <button
-                    appIconButton
-                    [disabled]="!entry.endedAt"
-                    [attr.aria-label]="
-                      'edit entry: ' + (entry.description || entry.taskTitle || 'entry')
-                    "
-                    [title]="entry.endedAt ? 'edit entry' : 'stop the timer before editing'"
-                    (click)="editingEntry.set(entry)"
-                  >
-                    <svg lucidePencil [size]="14" aria-hidden="true"></svg>
-                  </button>
-                  <button
-                    appIconButton
-                    variant="danger"
-                    [disabled]="!entry.endedAt"
-                    [attr.aria-label]="
-                      'delete entry: ' + (entry.description || entry.taskTitle || 'entry')
-                    "
-                    [title]="entry.endedAt ? 'delete entry' : 'stop the timer before deleting'"
-                    (click)="deletingEntry.set(entry)"
-                  >
-                    <svg lucideTrash2 [size]="14" aria-hidden="true"></svg>
-                  </button>
-                </div>
-              </td>
-            </tr>
-          } @empty {
-            <tr>
-              <td colspan="7">no entries yet.</td>
-            </tr>
-          }
-        </tbody>
+        @if (loading() && !loaded()) {
+          <tbody appTableSkeleton class="[&_td]:h-13" [columns]="[75, 60, 80, 80, 65, 60, 40]"></tbody>
+        } @else {
+          <tbody>
+            @for (entry of entries(); track entry.id) {
+              <tr class="table-row">
+                <td>{{ entry.description || entry.taskTitle || '—' }}</td>
+                <td>{{ entry.client || '—' }}</td>
+                <td>{{ entry.startedAt | date: 'short' }}</td>
+                <td>{{ entry.endedAt ? (entry.endedAt | date: 'short') : '—' }}</td>
+                <td class="table-number">{{ duration(entry) }}</td>
+                <td class="table-number">{{ entry.amount | money: entry.currency }}</td>
+                <td class="text-right">
+                  <div class="flex justify-end gap-2">
+                    <button
+                      appIconButton
+                      [disabled]="loading() || !entry.endedAt"
+                      [attr.aria-label]="
+                        'edit entry: ' + (entry.description || entry.taskTitle || 'entry')
+                      "
+                      [title]="entry.endedAt ? 'edit entry' : 'stop the timer before editing'"
+                      (click)="editingEntry.set(entry)"
+                    >
+                      <svg lucidePencil [size]="14" aria-hidden="true"></svg>
+                    </button>
+                    <button
+                      appIconButton
+                      variant="danger"
+                      [disabled]="loading() || !entry.endedAt"
+                      [attr.aria-label]="
+                        'delete entry: ' + (entry.description || entry.taskTitle || 'entry')
+                      "
+                      [title]="entry.endedAt ? 'delete entry' : 'stop the timer before deleting'"
+                      (click)="deletingEntry.set(entry)"
+                    >
+                      <svg lucideTrash2 [size]="14" aria-hidden="true"></svg>
+                    </button>
+                  </div>
+                </td>
+              </tr>
+            } @empty {
+              <tr>
+                <td colspan="7">no entries yet.</td>
+              </tr>
+            }
+          </tbody>
+        }
       </table>
     </div>
     @if (page() > 1 || hasMore()) {
@@ -79,7 +91,7 @@
         <button
           type="button"
           class="min-h-11 enabled:cursor-pointer disabled:opacity-50"
-          [disabled]="page() === 1"
+          [disabled]="loading() || page() === 1"
           (click)="loadEntries(page() - 1)"
         >
           previous
@@ -88,7 +100,7 @@
         <button
           type="button"
           class="min-h-11 enabled:cursor-pointer disabled:opacity-50"
-          [disabled]="!hasMore()"
+          [disabled]="loading() || !hasMore()"
           (click)="loadEntries(page() + 1)"
         >
           next
