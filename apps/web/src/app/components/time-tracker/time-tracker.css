@@ -1,6 +1,5 @@
 :host {
   border: 1px solid var(--theme-border);
-  border-radius: 0.75rem;
   background: var(--theme-surface);
   padding: 0.5rem 0.75rem;
 }
