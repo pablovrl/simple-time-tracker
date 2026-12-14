@@ -9,6 +9,10 @@ export const themePreferences = [
   'forest',
   'plum',
   'midnight',
+  'rose',
+  'amber',
+  'terminal',
+  'lavender',
 ] as const;
 export type ThemePreference = (typeof themePreferences)[number];
 

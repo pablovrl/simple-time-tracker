@@ -14,7 +14,10 @@
           // Use the default theme when storage is unavailable.
         }
 
-        const themes = ['paper', 'graphite', 'ocean', 'sand', 'forest', 'plum', 'midnight'];
+        const themes = [
+          'paper', 'graphite', 'ocean', 'sand', 'forest', 'plum', 'midnight',
+          'rose', 'amber', 'terminal', 'lavender',
+        ];
         const theme = themes.includes(preference) ? preference : 'paper';
         document.documentElement.dataset.theme = theme;
       })();

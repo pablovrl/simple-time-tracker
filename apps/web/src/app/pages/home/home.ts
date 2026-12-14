@@ -33,8 +33,12 @@ const chartPalettes = {
   forest: ['#286348', '#698b42', '#9bb778', '#385d5a', '#539262', '#768357', '#b2ccb1', '#537647'],
   plum: ['#c899da', '#ae80bf', '#e0b1ce', '#8e6cb7', '#dcb3ea', '#ac728b', '#f1cadb', '#9c8ed0'],
   midnight: ['#85b8ff', '#57abca', '#a8a9ef', '#587ad5', '#a0d5e8', '#6d83b3', '#c4d8f8', '#839edb'],
+  rose: ['#9f2852', '#c45373', '#e59aaa', '#763d60', '#b36a85', '#c86d5d', '#ecb5bb', '#905264'],
+  amber: ['#f0b55b', '#cf8448', '#f6d187', '#a37348', '#e39a64', '#c9a45e', '#ffe0a3', '#b48952'],
+  terminal: ['#73e596', '#40b779', '#b3e476', '#479f80', '#a4edb5', '#65c4a6', '#d2f8d9', '#83ab54'],
+  lavender: ['#6944ad', '#9272c5', '#b49bd9', '#514181', '#95669c', '#7979b9', '#cab5e6', '#7b5a9b'],
 };
-const darkChartThemes = ['graphite', 'plum', 'midnight'];
+const darkChartThemes = ['graphite', 'plum', 'midnight', 'amber', 'terminal'];
 
 function localMidnight(value: string) {
   const [year, month, day] = value.split('-').map(Number);
