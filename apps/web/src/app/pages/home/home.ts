@@ -19,6 +19,7 @@ import {
 } from '@lucide/angular';
 import { Input } from '../../components/input/input';
 import { Card } from '../../components/card/card';
+import { Skeleton } from '../../components/skeleton/skeleton';
 import { MoneyPipe } from '../../pipes/money.pipe';
 import { DashboardService, DashboardSummary } from '../../services/dashboard.service';
 import { TimeEntriesService } from '../../services/time-entries.service';
@@ -101,6 +102,7 @@ function savedDateRange() {
   imports: [
     Input,
     Card,
+    Skeleton,
     FormsModule,
     MoneyPipe,
     LucideClock,

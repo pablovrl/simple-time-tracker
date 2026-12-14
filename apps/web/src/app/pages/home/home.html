@@ -56,7 +56,38 @@
   @if (invalidRange()) {
     <p role="alert" class="text-danger">select a valid date range.</p>
   } @else if (loading() && !summary()) {
-    <p role="status">loading summary…</p>
+    <p class="sr-only" role="status">loading summary…</p>
+    <div class="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4" aria-hidden="true">
+      @for (card of [1, 2, 3, 4]; track card) {
+        <app-card class="min-w-0">
+          <div class="flex min-h-20 flex-col justify-between gap-3">
+            <app-skeleton class="h-5 w-1/2" />
+            <app-skeleton class="h-9 w-2/3 self-end" />
+          </div>
+        </app-card>
+      }
+    </div>
+    <div class="mt-4 grid gap-4 xl:grid-cols-[minmax(0,5fr)_minmax(0,3fr)]" aria-hidden="true">
+      <app-card class="block min-w-0">
+        <app-skeleton class="mb-4 h-5 w-28" />
+        <div class="flex h-[280px] items-end justify-around gap-2 px-4 pt-4 pb-8">
+          @for (height of [36, 62, 25, 76, 54, 84, 40]; track height) {
+            <app-skeleton class="w-[8%]" [style.height.%]="height" />
+          }
+        </div>
+      </app-card>
+      <app-card class="block min-w-0">
+        <app-skeleton class="mb-4 h-5 w-28" />
+        <div class="flex h-[280px] flex-col items-center justify-center gap-6">
+          <app-skeleton class="donut-placeholder size-44 max-w-full rounded-full" />
+          <div class="flex w-full max-w-56 justify-center gap-3">
+            <app-skeleton class="h-3 w-1/4" />
+            <app-skeleton class="h-3 w-1/4" />
+            <app-skeleton class="h-3 w-1/4" />
+          </div>
+        </div>
+      </app-card>
+    </div>
   } @else if (summary(); as totals) {
     <div class="summary-cards grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
       <app-card class="min-w-0">

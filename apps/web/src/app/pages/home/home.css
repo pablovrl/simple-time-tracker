@@ -1,3 +1,7 @@
+.donut-placeholder {
+  mask-image: radial-gradient(circle closest-side, transparent 64%, black 65%);
+}
+
 .summary-cards > app-card {
   animation: card-enter 280ms ease-out both;
 }

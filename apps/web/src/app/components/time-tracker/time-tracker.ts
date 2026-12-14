@@ -8,10 +8,11 @@ import { TimeEntry, TimeEntriesService } from '../../services/time-entries.servi
 import { MoneyPipe } from '../../pipes/money.pipe';
 import { CreateTask } from '../create-task/create-task';
 import { EditTimerStart } from '../edit-timer-start/edit-timer-start';
+import { Skeleton } from '../skeleton/skeleton';
 
 @Component({
   selector: 'app-time-tracker',
-  imports: [LucidePlay, LucideSquare, MoneyPipe, CreateTask, EditTimerStart],
+  imports: [LucidePlay, LucideSquare, MoneyPipe, CreateTask, EditTimerStart, Skeleton],
   templateUrl: './time-tracker.html',
   styleUrl: './time-tracker.css',
   host: {

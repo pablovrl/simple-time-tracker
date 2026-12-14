@@ -72,11 +72,11 @@
     <div class="max-h-36 overflow-y-auto" [attr.aria-busy]="loading()">
       @if (loading() && !tasksLoaded()) {
         <p class="sr-only" role="status">loading tasks…</p>
-        <div aria-hidden="true" class="motion-safe:animate-pulse">
+        <div aria-hidden="true">
           @for (row of [1, 2, 3]; track row) {
             <div class="flex min-h-11 items-center gap-2 p-2">
-              <span class="h-4 w-1/2 rounded bg-secondary"></span>
-              <span class="h-3 w-1/4 rounded bg-secondary"></span>
+              <app-skeleton class="h-4 w-1/2" />
+              <app-skeleton class="h-3 w-1/4" />
             </div>
           }
         </div>
