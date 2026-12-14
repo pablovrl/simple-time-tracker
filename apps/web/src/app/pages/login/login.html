@@ -1,18 +1,145 @@
-<div class="flex min-h-dvh items-center justify-center p-4">
-  <app-card class="block w-full max-w-sm">
-    <div class="flex flex-col gap-6 p-6 text-center">
-      <div>
-        <h1 class="text-2xl">simple time tracker</h1>
-        <p class="mt-2 text-sm text-muted">track your time. keep it simple.</p>
-      </div>
-      <button
-        type="button"
-        class="flex w-full cursor-pointer items-center justify-center gap-3 border border-muted bg-surface px-4 py-2 transition-colors hover:bg-secondary hover:text-on-secondary"
-        (click)="login()"
-      >
-        <img src="google.png" alt="" width="20" height="20" />
-        continue with google
-      </button>
+<main
+  class="min-h-dvh lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]"
+>
+  <div class="flex flex-col justify-center px-4 py-10 sm:px-8 lg:px-10 xl:px-14">
+    <p class="text-sm font-semibold">Simple Time Tracker</p>
+    <h1 class="mt-4 max-w-lg text-4xl font-semibold tracking-tight sm:text-5xl">
+      Track your hours and see what you’ve earned.
+    </h1>
+    <p class="mt-4 max-w-md text-muted">
+      Start a timer for any task, set an hourly rate, and review your time and earnings by date
+      range.
+    </p>
+    <button
+      type="button"
+      class="mt-6 inline-flex min-h-11 w-full cursor-pointer items-center justify-center gap-3 border border-muted bg-surface px-4 py-2 transition-colors hover:bg-secondary hover:text-on-secondary sm:w-auto sm:self-start"
+      (click)="login()"
+    >
+      <img src="google.png" alt="" width="20" height="20" />
+      Continue with Google
+    </button>
+  </div>
+
+  <section
+    class="grid min-w-0 grid-cols-[minmax(0,56rem)] content-center justify-center border-t border-border bg-surface px-4 py-8 sm:px-8 lg:border-t-0 lg:border-l lg:px-10 xl:px-14"
+    aria-label="Product preview"
+  >
+    <div class="mb-4 flex flex-wrap items-center justify-between gap-2">
+      <h2 class="text-sm font-semibold">Your week at a glance</h2>
+      <span class="bg-secondary px-2 py-1 text-xs text-on-secondary">Sample data</span>
     </div>
-  </app-card>
-</div>
+
+    <div class="flex flex-wrap items-center justify-between gap-3 border border-border p-3">
+      <div>
+        <p class="text-xs text-muted">Running timer</p>
+        <p class="mt-1 text-sm font-semibold">{{ sampleTasks[0].title }}</p>
+      </div>
+      <div class="flex items-center gap-3">
+        <span class="text-xs text-muted tabular-nums">$24 USD</span>
+        <span class="text-sm tabular-nums">00:24:00</span>
+        <span class="grid size-9 place-items-center rounded-full bg-secondary text-on-secondary">
+          <svg lucideSquare [size]="14" aria-hidden="true"></svg>
+        </span>
+      </div>
+    </div>
+
+    <div class="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-3">
+      <app-card class="min-w-0">
+        <dl class="p-1">
+          <dt class="flex items-center gap-2 text-xs text-muted sm:text-sm">
+            <svg lucideClock [size]="14" aria-hidden="true"></svg>
+            Time worked
+          </dt>
+          <dd class="mt-2 text-xl font-semibold tabular-nums sm:text-2xl">12h 30m</dd>
+        </dl>
+      </app-card>
+      <app-card class="min-w-0">
+        <dl class="p-1">
+          <dt class="flex items-center gap-2 text-xs text-muted sm:text-sm">
+            <svg lucideWallet [size]="14" aria-hidden="true"></svg>
+            Money earned
+          </dt>
+          <dd class="mt-2 text-xl font-semibold tabular-nums sm:text-2xl">
+            {{ sampleEarnings | currency: 'USD' : 'symbol' : '1.0-0' }}
+            <span class="text-xs font-normal text-muted">USD</span>
+          </dd>
+        </dl>
+      </app-card>
+      <app-card class="col-span-2 min-w-0 sm:col-span-1">
+        <dl class="p-1">
+          <dt class="flex items-center gap-2 text-xs text-muted sm:text-sm">
+            <svg lucideCalendarDays [size]="14" aria-hidden="true"></svg>
+            Active days
+          </dt>
+          <dd class="mt-2 text-xl font-semibold tabular-nums sm:text-2xl">{{ sampleWeek.length }}</dd>
+        </dl>
+      </app-card>
+    </div>
+
+    <div class="mt-3 grid gap-3 sm:grid-cols-2">
+      <app-card class="block min-w-0 [&>div]:h-full">
+        <div class="p-1">
+          <h3 class="text-sm font-semibold">Hours per day</h3>
+          <ul class="mt-3 grid grid-cols-5 gap-2" aria-label="Sample daily hours">
+            @for (day of sampleWeek; track day.day) {
+              <li class="text-center text-xs text-muted">
+                <div class="flex h-24 items-end justify-center border-b border-border" aria-hidden="true">
+                  <span class="w-1/2 max-w-10 bg-primary" [style.height.%]="(day.hours / 4) * 100"></span>
+                </div>
+                <span class="mt-2 block">{{ day.day }}</span>
+                <span class="sr-only">: {{ day.hours }} hours</span>
+              </li>
+            }
+          </ul>
+        </div>
+      </app-card>
+      <app-card class="block min-w-0 [&>div]:h-full">
+        <div class="p-1">
+          <h3 class="text-sm font-semibold">Hours by task</h3>
+          <ul class="mt-3 flex flex-col gap-3">
+            @for (task of sampleTasks; track task.title) {
+              <li>
+                <div class="mb-1 flex items-start justify-between gap-2 text-xs">
+                  <span>{{ task.title }}</span>
+                  <span class="shrink-0 text-muted tabular-nums">{{ task.hours }} h</span>
+                </div>
+                <div class="h-2 bg-secondary" aria-hidden="true">
+                  <span class="block h-full bg-primary" [style.width.%]="(task.hours / longestTaskHours) * 100"></span>
+                </div>
+              </li>
+            }
+          </ul>
+        </div>
+      </app-card>
+    </div>
+
+    <div class="mt-4">
+      <h3 id="sample-entries-heading" class="mb-2 text-sm font-semibold">Recent entries</h3>
+      <app-data-table>
+        <table class="w-full text-left text-sm" aria-labelledby="sample-entries-heading">
+          <thead>
+            <tr>
+              <th scope="col">Task</th>
+              <th class="table-number" scope="col">Duration</th>
+              <th class="table-number" scope="col">Amount</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (task of sampleTasks; track task.title) {
+              <tr class="table-row">
+                <td>
+                  <span class="block">{{ task.title }}</span>
+                  <span class="block text-xs text-muted">{{ task.client }}</span>
+                </td>
+                <td class="table-number">{{ task.recentHours }} h</td>
+                <td class="table-number">
+                  {{ task.recentHours * task.rate | currency: 'USD' : 'symbol' : '1.0-0' }}
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </app-data-table>
+    </div>
+  </section>
+</main>
