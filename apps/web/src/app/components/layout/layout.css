@@ -45,14 +45,22 @@
   display: inline-flex;
   min-height: 2.75rem;
   align-items: center;
-  border-radius: 0.375rem;
+  border-block: 0.375rem solid transparent;
+  border-radius: 0.625rem;
+  background-clip: padding-box;
   padding-inline: 0.5rem;
   font-size: 0.875rem;
 }
 
-.navigation a:is(:hover, [aria-current='page']) {
-  background: var(--theme-secondary);
+.navigation a[aria-current='page'] {
+  background-color: var(--theme-secondary);
   color: var(--theme-on-secondary);
+}
+
+@media (hover: hover) {
+  .navigation a:hover:not([aria-current='page']) {
+    background-color: var(--theme-secondary);
+  }
 }
 
 .workspace {
