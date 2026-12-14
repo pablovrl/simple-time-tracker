@@ -38,25 +38,12 @@ npm run dev:api
 npm run dev:web
 ```
 
-## Build and test
+## Build
 
 Build both applications:
 
 ```bash
 npm run build
-```
-
-Run all tests without watch mode:
-
-```bash
-npm test
-```
-
-Run tests for a single application:
-
-```bash
-npm run test:api
-npm run test:web
 ```
 
 ## Database

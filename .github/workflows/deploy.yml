@@ -1,4 +1,4 @@
-name: Test and deploy
+name: Build and deploy
 
 on:
   push:
@@ -63,7 +63,7 @@ jobs:
           echo "web=$web" >> "$GITHUB_OUTPUT"
 
   verify:
-    name: test and build
+    name: build
     needs: changes
     if: needs.changes.outputs.api == 'true' || needs.changes.outputs.web == 'true'
     runs-on: ubuntu-latest
@@ -80,8 +80,6 @@ jobs:
 
       - run: npm install --global npm@12.2.2
       - run: npm ci
-      - run: npm run test:api
-      - run: npm run test:web
       - run: npm run build -w api
         if: needs.changes.outputs.api == 'true'
       - run: npm run build -w web

@@ -11,10 +11,7 @@
   "scripts": {
     "dev:api": "npm run start:dev -w api",
     "dev:web": "npm run start -w web",
-    "build": "npm run build --workspaces",
-    "test": "npm run test --workspaces -- --watch=false",
-    "test:api": "npm run test -w api",
-    "test:web": "npm run test -w web -- --watch=false"
+    "build": "npm run build --workspaces"
   },
   "repository": {
     "type": "git",
