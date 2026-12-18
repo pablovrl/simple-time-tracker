@@ -17,10 +17,10 @@
   />
   <span
     class="min-w-0 truncate tabular-nums sm:max-w-28 sm:text-right"
-    [title]="amount() | money: activeEntry()?.currency ?? 'CLP'"
-    >{{ amount() | money: activeEntry()?.currency ?? 'CLP' }}</span
+    [title]="amount() | money: runningEntry()?.currency ?? 'CLP'"
+    >{{ amount() | money: runningEntry()?.currency ?? 'CLP' }}</span
   >
-  @if (activeEntry()) {
+  @if (runningEntry()) {
     <button
       type="button"
       class="shrink-0 cursor-pointer tabular-nums"
@@ -36,12 +36,12 @@
   <button
     type="button"
     class="flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-full border border-muted bg-secondary text-on-secondary disabled:cursor-not-allowed disabled:opacity-50"
-    [attr.aria-label]="activeEntry() ? 'stop timer' : 'select a task'"
+    [attr.aria-label]="runningEntry() ? 'stop timer' : 'select a task'"
     [attr.aria-busy]="pending() || restoring()"
     [disabled]="pending() || restoring() || !!editingStart() || (!activeEntry() && !!actionError())"
     (click)="activeEntry() ? stop() : open()"
   >
-    @if (activeEntry()) {
+    @if (runningEntry()) {
       <svg lucideSquare [size]="16" aria-hidden="true"></svg>
     } @else {
       <svg lucidePlay [size]="16" aria-hidden="true"></svg>

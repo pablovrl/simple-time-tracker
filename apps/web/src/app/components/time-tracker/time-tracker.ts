@@ -37,6 +37,11 @@ export class TimeTracker implements OnInit {
   protected readonly error = signal(false);
   protected readonly description = signal('');
   protected readonly activeEntry = signal<TimeEntry | null>(null);
+  private readonly startingEntry = signal<Pick<
+    TimeEntry,
+    'startedAt' | 'hourlyRate' | 'currency' | 'taskTitle' | 'description'
+  > | null>(null);
+  protected readonly runningEntry = computed(() => this.activeEntry() ?? this.startingEntry());
   protected readonly restoring = signal(true);
   protected readonly pending = signal(false);
   protected readonly actionError = signal<string | null>(null);
@@ -51,7 +56,7 @@ export class TimeTracker implements OnInit {
   constructor() {
     const title = inject(Title);
     effect(() => {
-      const entry = this.activeEntry();
+      const entry = this.runningEntry();
       title.setTitle(
         entry ? `${entry.taskTitle || entry.description} — ${this.elapsed()}` : DEFAULT_TITLE,
       );
@@ -65,7 +70,7 @@ export class TimeTracker implements OnInit {
     interval(250)
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe(() => {
-        if (!this.pending()) this.now.set(Date.now());
+        if (!this.pending() || this.startingEntry()) this.now.set(Date.now());
       });
   }
 
@@ -130,8 +135,19 @@ export class TimeTracker implements OnInit {
 
   protected select(task: Task) {
     if (this.restoring() || this.pending() || this.activeEntry() || this.actionError()) return;
+    const previousDescription = this.description();
+    const startedAt = Date.now();
     this.pending.set(true);
     this.expanded.set(false);
+    this.description.set(task.title);
+    this.now.set(startedAt);
+    this.startingEntry.set({
+      startedAt: new Date(startedAt).toISOString(),
+      hourlyRate: task.hourlyRate,
+      currency: task.currency,
+      taskTitle: task.title,
+      description: task.title,
+    });
     this.element.nativeElement.querySelector('input')?.focus();
     this.entries
       .start({ taskId: task.id, description: task.title })
@@ -139,11 +155,13 @@ export class TimeTracker implements OnInit {
       .subscribe({
         next: ({ timeEntry }) => {
           this.activeEntry.set(timeEntry);
-          this.description.set(task.title);
+          this.startingEntry.set(null);
           this.now.set(Date.now());
           this.pending.set(false);
         },
         error: (error: HttpErrorResponse) => {
+          this.startingEntry.set(null);
+          this.description.set(previousDescription);
           this.pending.set(false);
           if (error.status === 409) {
             this.restore();
@@ -211,7 +229,7 @@ export class TimeTracker implements OnInit {
   }
 
   private calculateElapsedMs() {
-    const entry = this.activeEntry();
+    const entry = this.runningEntry();
     return entry ? Math.max(0, this.now() - Date.parse(entry.startedAt)) : 0;
   }
 
@@ -223,7 +241,7 @@ export class TimeTracker implements OnInit {
   }
 
   private calculateAmount() {
-    const entry = this.activeEntry();
+    const entry = this.runningEntry();
     if (!entry) return '0';
     const digits =
       new Intl.NumberFormat('en', {
