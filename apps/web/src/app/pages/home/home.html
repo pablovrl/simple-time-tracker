@@ -138,14 +138,14 @@
     </div>
     <div class="mt-4 grid gap-4 xl:grid-cols-[minmax(0,5fr)_minmax(0,3fr)]">
       <app-card class="block min-w-0 [&>div]:h-full">
-        <h2 class="mb-4 text-sm">hours per day</h2>
+        <h2 class="mb-4 text-sm">hours per {{ hoursGrouping() }}</h2>
         <apx-chart
           [series]="chartSeries()"
           [chart]="chart"
           [xaxis]="chartXAxis()"
           [yaxis]="chartYAxis"
           [colors]="chartColors()"
-          [tooltip]="chartTooltip()"
+          [tooltip]="hoursTooltip()"
           [dataLabels]="{ enabled: false }"
           [plotOptions]="{ bar: { columnWidth: '45%', borderRadius: 3 } }"
           [grid]="chartGrid"

@@ -78,6 +78,16 @@ function currentWeek() {
 }
 
 type DatePreset = 'this week' | 'last week' | 'this month' | 'last month';
+type HoursGrouping = 'day' | 'week' | 'month';
+
+function endOfPeriod(date: Date, grouping: HoursGrouping) {
+  if (grouping === 'month') return new Date(date.getFullYear(), date.getMonth() + 1, 0);
+  if (grouping === 'week') {
+    const daysUntilSunday = 6 - ((date.getDay() + 6) % 7);
+    return new Date(date.getFullYear(), date.getMonth(), date.getDate() + daysUntilSunday);
+  }
+  return date;
+}
 
 const dateRangeStorageKey = 'home.dateRange';
 
@@ -172,27 +182,43 @@ export class Home {
     const seconds = Math.floor(this.summary()?.averageDailySeconds ?? 0);
     return `${Math.floor(seconds / 3600)}h ${Math.floor(seconds / 60) % 60}m ${seconds % 60}s`;
   });
-  protected readonly dailyHours = computed(() => {
-    if (this.invalidRange() || !this.summary()) return [];
-    const recorded = new Map(
-      this.summary()!.dailyHours.map((day) => [day.date, day.workedSeconds]),
-    );
-    const days = [];
-    const end = localMidnight(this.displayedRange().end);
-    for (
-      const date = localMidnight(this.displayedRange().start);
-      date <= end;
-      date.setDate(date.getDate() + 1)
-    ) {
-      const key = dateKey(date);
-      const seconds = recorded.get(key) ?? 0;
-      days.push({
-        date: key,
-        label: date.toLocaleDateString(undefined, { day: 'numeric', month: 'short' }),
+  protected readonly hoursGrouping = computed<HoursGrouping>(() => {
+    const { start, end } = this.displayedRange();
+    const days = (Date.parse(end) - Date.parse(start)) / 86_400_000 + 1;
+    if (days <= 31) return 'day';
+    return days <= 90 ? 'week' : 'month';
+  });
+  private readonly hoursPeriods = computed(() => {
+    const summary = this.summary();
+    if (this.invalidRange() || !summary) return [];
+    const { start, end } = this.displayedRange();
+    const grouping = this.hoursGrouping();
+    const recorded = new Map(summary.dailyHours.map((day) => [day.date, day.workedSeconds]));
+    const periods = [];
+    const lastDate = localMidnight(end);
+    let date = localMidnight(start);
+    while (date <= lastDate) {
+      const periodStart = new Date(date);
+      const boundary = endOfPeriod(date, grouping);
+      const periodEnd = boundary < lastDate ? boundary : lastDate;
+      let seconds = 0;
+      while (date <= periodEnd) {
+        seconds += recorded.get(dateKey(date)) ?? 0;
+        date = new Date(date.getFullYear(), date.getMonth(), date.getDate() + 1);
+      }
+      periods.push({
+        label: periodStart.toLocaleDateString(
+          undefined,
+          grouping === 'month'
+            ? { month: 'short', year: 'numeric' }
+            : { day: 'numeric', month: 'short' },
+        ),
+        start: dateKey(periodStart),
+        end: dateKey(periodEnd),
         seconds,
       });
     }
-    return days;
+    return periods;
   });
   protected readonly chart: ApexChart = {
     type: 'bar',
@@ -206,14 +232,31 @@ export class Home {
   protected readonly chartTooltip = computed<ApexTooltip>(() => ({
     theme: darkChartThemes.includes(this.theme.preference()) ? 'dark' : 'light',
   }));
+  protected readonly hoursTooltip = computed<ApexTooltip>(() => ({
+    ...this.chartTooltip(),
+    x: {
+      formatter: (label, options) => {
+        const period = this.hoursPeriods()[options?.dataPointIndex ?? -1];
+        if (!period) return String(label ?? '');
+        return period.start === period.end ? period.start : `${period.start} – ${period.end}`;
+      },
+    },
+    y: {
+      formatter: (hours) => {
+        if (hours === null) return '';
+        const minutes = Math.round(hours * 60);
+        return `${Math.floor(minutes / 60)} h ${minutes % 60} min`;
+      },
+    },
+  }));
   protected readonly chartSeries = computed<ApexAxisChartSeries>(() => [
     {
       name: 'hours worked',
-      data: this.dailyHours().map((day) => day.seconds / 3600),
+      data: this.hoursPeriods().map((period) => period.seconds / 3600),
     },
   ]);
   protected readonly chartXAxis = computed<ApexXAxis>(() => ({
-    categories: this.dailyHours().map((day) => day.label),
+    categories: this.hoursPeriods().map((period) => period.label),
     axisBorder: { color: 'var(--theme-border)' },
     axisTicks: { color: 'var(--theme-border)' },
   }));
