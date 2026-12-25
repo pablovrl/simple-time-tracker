@@ -10,6 +10,7 @@ export class DashboardService {
   constructor(@InjectDrizzle() private readonly db: NodePgDatabase) {}
 
   async summary(userId: string, query: SummaryQuery) {
+    const timeZone = query.timeZone ?? 'UTC';
     const filter = and(
       eq(timeEntries.userId, userId),
       isNotNull(timeEntries.endedAt),
@@ -29,7 +30,7 @@ export class DashboardService {
       .orderBy(timeEntries.currency);
 
     // Attribute the full entry to its start day, matching summary range semantics.
-    const date = sql<string>`to_char(${timeEntries.startedAt} AT TIME ZONE ${query.timeZone ?? 'UTC'}, 'YYYY-MM-DD')`;
+    const date = sql<string>`to_char(${timeEntries.startedAt} AT TIME ZONE ${timeZone}, 'YYYY-MM-DD')`;
     const days = await this.db
       .select({ date, workedSeconds: duration })
       .from(timeEntries)
@@ -88,7 +89,6 @@ export class DashboardService {
     const activeDays = days.filter(
       (day) => Number(day.workedSeconds) > 0,
     ).length;
-
     return {
       workedSeconds,
       activeDays,
@@ -100,5 +100,28 @@ export class DashboardService {
         workedSeconds: Number(day.workedSeconds),
       })),
     };
+  }
+
+  monthlyEarnings(userId: string, timeZone = 'UTC') {
+    const localStart = sql`${timeEntries.startedAt} AT TIME ZONE ${timeZone}`;
+    const now = new Date().toISOString();
+    const localNow = sql`${now}::timestamptz AT TIME ZONE ${timeZone}`;
+
+    return this.db
+      .select({
+        month: sql<string>`to_char(${localStart}, 'YYYY-MM')`,
+        currency: timeEntries.currency,
+        amount: sql<string>`sum(${timeEntries.amount})`,
+      })
+      .from(timeEntries)
+      .where(
+        and(
+          eq(timeEntries.userId, userId),
+          isNotNull(timeEntries.endedAt),
+          sql`extract(year from ${localStart}) = extract(year from ${localNow})`,
+        ),
+      )
+      .groupBy(sql`1`, timeEntries.currency)
+      .orderBy(sql`1`, timeEntries.currency);
   }
 }

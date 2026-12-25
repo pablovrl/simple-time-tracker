@@ -1,21 +1,23 @@
 import { z } from 'zod';
 
+const timeZone = z
+  .string()
+  .max(100)
+  .refine((value) => {
+    try {
+      new Intl.DateTimeFormat('en', { timeZone: value });
+      return true;
+    } catch {
+      return false;
+    }
+  }, 'Invalid time zone')
+  .optional();
+
 export const summarySchema = z
   .strictObject({
     from: z.iso.datetime({ offset: true }),
     to: z.iso.datetime({ offset: true }),
-    timeZone: z
-      .string()
-      .max(100)
-      .refine((value) => {
-        try {
-          new Intl.DateTimeFormat('en', { timeZone: value });
-          return true;
-        } catch {
-          return false;
-        }
-      }, 'Invalid time zone')
-      .optional(),
+    timeZone,
   })
   .refine((query) => Date.parse(query.from) < Date.parse(query.to), {
     message: 'from must be earlier than to',
@@ -23,3 +25,6 @@ export const summarySchema = z
   });
 
 export type SummaryQuery = z.infer<typeof summarySchema>;
+
+export const monthlyEarningsSchema = z.strictObject({ timeZone });
+export type MonthlyEarningsQuery = z.infer<typeof monthlyEarningsSchema>;

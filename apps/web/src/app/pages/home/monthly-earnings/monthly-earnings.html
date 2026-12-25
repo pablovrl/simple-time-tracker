@@ -1,0 +1,55 @@
+@let annual = annualEarnings();
+<app-card class="block min-w-0">
+  <section aria-labelledby="monthly-earnings-title" [attr.aria-busy]="loading()">
+    <header class="mb-3 flex min-h-11 flex-wrap items-center justify-between gap-2">
+      <div>
+        <h2 id="monthly-earnings-title" class="text-sm">money earned per month</h2>
+        <p class="text-xs text-muted">{{ annual.year }} · current month in progress</p>
+      </div>
+      @if (annual.options.length > 1) {
+        <app-select
+          [items]="annual.options"
+          [ngModel]="annual.currency"
+          (ngModelChange)="selectedCurrency.set($event)"
+          ariaLabel="currency for monthly earnings"
+        />
+      }
+    </header>
+
+    @if (error()) {
+      <p role="alert" class="text-sm text-danger">
+        unable to load monthly earnings.
+        @if (earnings()) {
+          showing the previous results.
+        }
+      </p>
+      <button type="button" class="cursor-pointer text-sm underline" (click)="reload()">
+        try again
+      </button>
+    }
+
+    @if (loading() && !earnings()) {
+      <div class="flex h-[280px] items-center px-4" aria-hidden="true">
+        <app-skeleton class="h-1/2 w-full" />
+      </div>
+    } @else if (annual.currency) {
+      @let data = chartData();
+      <apx-chart
+        [series]="data.series"
+        [chart]="chart"
+        [xaxis]="data.xaxis"
+        [yaxis]="data.yaxis"
+        [colors]="colors()"
+        [tooltip]="tooltip()"
+        [stroke]="{ curve: 'straight', width: 2 }"
+        [markers]="{ size: 4 }"
+        [dataLabels]="{ enabled: false }"
+        [grid]="{ borderColor: 'var(--theme-border)' }"
+      />
+    } @else if (earnings()) {
+      <p class="grid h-[280px] place-items-center text-center text-sm">
+        no earnings this year.
+      </p>
+    }
+  </section>
+</app-card>

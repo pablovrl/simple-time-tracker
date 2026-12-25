@@ -1,7 +1,7 @@
 import { HttpClient } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
 import { API_URL } from '../api.config';
-import { Subject, tap } from 'rxjs';
+import { filter, Subject, tap } from 'rxjs';
 
 export interface TimeEntry {
   id: string;
@@ -41,6 +41,9 @@ export type TimeEntryChange =
 export class TimeEntriesService {
   private readonly updates = new Subject<TimeEntryChange>();
   readonly changes = this.updates.asObservable();
+  readonly completedChanges = this.changes.pipe(
+    filter((change) => change !== 'started' && change !== 'active-updated'),
+  );
   private readonly http = inject(HttpClient);
   private readonly apiUrl = inject(API_URL);
 

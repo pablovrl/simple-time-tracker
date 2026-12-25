@@ -1,6 +1,7 @@
 import {
   Controller,
   Get,
+  Header,
   Query,
   Req,
   Res,
@@ -11,8 +12,8 @@ import {
 import type { Response } from 'express';
 import { SessionGuard } from '../auth/session.guard.js';
 import type { SessionRequest } from '../auth/session.guard.js';
-import { summarySchema } from './dashboard.schemas.js';
-import type { SummaryQuery } from './dashboard.schemas.js';
+import { monthlyEarningsSchema, summarySchema } from './dashboard.schemas.js';
+import type { MonthlyEarningsQuery, SummaryQuery } from './dashboard.schemas.js';
 import { DashboardService } from './dashboard.service.js';
 
 @Controller('dashboard')
@@ -29,5 +30,18 @@ export class DashboardController {
   ) {
     response.setHeader('Cache-Control', 'no-store');
     return this.dashboard.summary(request.user.id, query);
+  }
+
+  @Get('monthly-earnings')
+  @Header('Cache-Control', 'no-store')
+  async monthlyEarnings(
+    @Req() request: SessionRequest,
+    @Query({ schema: monthlyEarningsSchema }) query: MonthlyEarningsQuery,
+  ) {
+    const monthlyEarnings = await this.dashboard.monthlyEarnings(
+      request.user.id,
+      query.timeZone,
+    );
+    return { monthlyEarnings };
   }
 }

@@ -2,6 +2,12 @@ import { HttpClient } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
 import { API_URL } from '../api.config';
 
+export interface MonthlyEarning {
+  month: string;
+  currency: string;
+  amount: string;
+}
+
 export interface DashboardSummary {
   workedSeconds: number;
   activeDays: number;
@@ -27,5 +33,15 @@ export class DashboardService {
       withCredentials: true,
       params: { from, to, timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone },
     });
+  }
+
+  monthlyEarnings() {
+    return this.http.get<{ monthlyEarnings: MonthlyEarning[] }>(
+      `${this.apiUrl}/dashboard/monthly-earnings`,
+      {
+        withCredentials: true,
+        params: { timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone },
+      },
+    );
   }
 }

@@ -24,7 +24,7 @@ import { MoneyPipe } from '../../pipes/money.pipe';
 import { DashboardService, DashboardSummary } from '../../services/dashboard.service';
 import { TimeEntriesService } from '../../services/time-entries.service';
 import { ThemeService } from '../../services/theme.service';
-import { filter } from 'rxjs';
+import { MonthlyEarnings } from './monthly-earnings/monthly-earnings';
 
 const chartPalettes = {
   paper: ['#171717', '#525252', '#8a8a8a', '#bdbdbd', '#333333', '#6e6e6e', '#a3a3a3', '#d4d4d4'],
@@ -120,6 +120,7 @@ function savedDateRange() {
     LucideCalendarDays,
     LucideChartNoAxesColumn,
     ChartComponent,
+    MonthlyEarnings,
   ],
   templateUrl: './home.html',
   styleUrl: './home.css',
@@ -308,11 +309,8 @@ export class Home {
   }));
 
   constructor() {
-    this.entries.changes
-      .pipe(
-        filter((change) => change !== 'started' && change !== 'active-updated'),
-        takeUntilDestroyed(),
-      )
+    this.entries.completedChanges
+      .pipe(takeUntilDestroyed())
       .subscribe(() => this.reload());
 
     effect(() => {
