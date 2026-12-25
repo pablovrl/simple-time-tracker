@@ -3,7 +3,7 @@ import { InjectDrizzle } from '@nestjs/drizzle';
 import { and, eq, gte, isNotNull, lt, sql } from 'drizzle-orm';
 import type { NodePgDatabase } from 'drizzle-orm/node-postgres';
 import { tasks, timeEntries } from '../database/schema.js';
-import type { SummaryQuery } from './dashboard.schemas.js';
+import type { MonthlyEarningsQuery, SummaryQuery } from './dashboard.schemas.js';
 
 @Injectable()
 export class DashboardService {
@@ -102,10 +102,11 @@ export class DashboardService {
     };
   }
 
-  monthlyEarnings(userId: string, timeZone = 'UTC') {
+  monthlyEarnings(userId: string, { year, timeZone = 'UTC' }: MonthlyEarningsQuery) {
     const localStart = sql`${timeEntries.startedAt} AT TIME ZONE ${timeZone}`;
     const now = new Date().toISOString();
     const localNow = sql`${now}::timestamptz AT TIME ZONE ${timeZone}`;
+    const selectedYear = year ?? sql`extract(year from ${localNow})`;
 
     return this.db
       .select({
@@ -118,7 +119,7 @@ export class DashboardService {
         and(
           eq(timeEntries.userId, userId),
           isNotNull(timeEntries.endedAt),
-          sql`extract(year from ${localStart}) = extract(year from ${localNow})`,
+          sql`extract(year from ${localStart}) = ${selectedYear}`,
         ),
       )
       .groupBy(sql`1`, timeEntries.currency)

@@ -4,16 +4,41 @@
     <header class="mb-3 flex min-h-11 flex-wrap items-center justify-between gap-2">
       <div>
         <h2 id="monthly-earnings-title" class="text-sm">money earned per month</h2>
-        <p class="text-xs text-muted">{{ annual.year }} · current month in progress</p>
+        @if (annual.currentMonth !== null) {
+          <p class="text-xs text-muted">current month in progress</p>
+        }
       </div>
-      @if (annual.options.length > 1) {
-        <app-select
-          [items]="annual.options"
-          [ngModel]="annual.currency"
-          (ngModelChange)="selectedCurrency.set($event)"
-          ariaLabel="currency for monthly earnings"
-        />
-      }
+      <div class="flex flex-wrap items-center gap-2">
+        <div class="flex items-center" role="group" aria-label="earnings year">
+          <button
+            type="button"
+            class="grid size-11 place-items-center enabled:cursor-pointer disabled:opacity-50"
+            aria-label="previous year"
+            [disabled]="selectedYear() === 1"
+            (click)="changeYear(-1)"
+          >
+            <svg lucideChevronLeft [size]="16" aria-hidden="true"></svg>
+          </button>
+          <span class="text-sm tabular-nums" aria-live="polite">{{ selectedYear() }}</span>
+          <button
+            type="button"
+            class="grid size-11 place-items-center enabled:cursor-pointer disabled:opacity-50"
+            aria-label="next year"
+            [disabled]="annual.currentMonth !== null"
+            (click)="changeYear(1)"
+          >
+            <svg lucideChevronRight [size]="16" aria-hidden="true"></svg>
+          </button>
+        </div>
+        @if (annual.options.length > 1) {
+          <app-select
+            [items]="annual.options"
+            [ngModel]="annual.currency"
+            (ngModelChange)="selectedCurrency.set($event)"
+            ariaLabel="currency for monthly earnings"
+          />
+        }
+      </div>
     </header>
 
     @if (error()) {

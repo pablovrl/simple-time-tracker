@@ -1,6 +1,7 @@
 import { Component, computed, inject, input, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
+import { LucideChevronLeft, LucideChevronRight } from '@lucide/angular';
 import { ChartComponent } from 'ng-apexcharts';
 import type {
   ApexAxisChartSeries,
@@ -27,7 +28,7 @@ const compactNumber = new Intl.NumberFormat(undefined, {
 
 @Component({
   selector: 'app-monthly-earnings',
-  imports: [Card, Select, Skeleton, FormsModule, ChartComponent],
+  imports: [Card, Select, Skeleton, FormsModule, ChartComponent, LucideChevronLeft, LucideChevronRight],
   templateUrl: './monthly-earnings.html',
 })
 export class MonthlyEarnings {
@@ -40,6 +41,7 @@ export class MonthlyEarnings {
   protected readonly earnings = signal<MonthlyEarning[] | null>(null);
   protected readonly loading = signal(true);
   protected readonly error = signal(false);
+  protected readonly selectedYear = signal(new Date().getFullYear());
   protected readonly selectedCurrency = signal('');
   protected readonly chart: ApexChart = {
     type: 'line',
@@ -52,9 +54,10 @@ export class MonthlyEarnings {
 
   protected readonly annualEarnings = computed(() => {
     const today = new Date();
-    const year = today.getFullYear();
-    const currentMonth = today.getMonth();
-    const earnings = (this.earnings() ?? []).filter(({ month }) => month.startsWith(`${year}-`));
+    const year = this.selectedYear();
+    const yearKey = String(year).padStart(4, '0');
+    const currentMonth = year === today.getFullYear() ? today.getMonth() : null;
+    const earnings = this.earnings() ?? [];
     const currencies = [...new Set(earnings.map(({ currency }) => currency))].sort();
     const currency = currencies.find((value) => value === this.selectedCurrency()) ?? currencies[0];
     const amounts = new Map(
@@ -64,17 +67,17 @@ export class MonthlyEarnings {
     );
 
     const months = Array.from({ length: 12 }, (_, index) => {
-      const date = new Date(year, index, 1);
-      const key = `${year}-${String(index + 1).padStart(2, '0')}`;
+      const date = new Date(today.getFullYear(), index, 1);
+      const key = `${yearKey}-${String(index + 1).padStart(2, '0')}`;
+      const future = currentMonth !== null && index > currentMonth;
       return {
         label: shortMonth.format(date),
         name: longMonth.format(date),
-        amount: index > currentMonth ? null : (amounts.get(key) ?? '0'),
+        amount: future ? null : (amounts.get(key) ?? '0'),
       };
     });
 
     return {
-      year,
       currentMonth,
       currency,
       months,
@@ -133,7 +136,7 @@ export class MonthlyEarnings {
         switchMap(() => {
           this.loading.set(true);
           this.error.set(false);
-          return this.dashboard.monthlyEarnings().pipe(
+          return this.dashboard.monthlyEarnings(this.selectedYear()).pipe(
             catchError(() => {
               this.error.set(true);
               return EMPTY;
@@ -144,6 +147,15 @@ export class MonthlyEarnings {
         takeUntilDestroyed(),
       )
       .subscribe(({ monthlyEarnings }) => this.earnings.set(monthlyEarnings));
+  }
+
+  protected changeYear(offset: -1 | 1) {
+    const year = this.selectedYear() + offset;
+    if (year < 1 || year > new Date().getFullYear()) return;
+
+    this.selectedYear.set(year);
+    this.earnings.set(null);
+    this.reload();
   }
 
   protected reload() {

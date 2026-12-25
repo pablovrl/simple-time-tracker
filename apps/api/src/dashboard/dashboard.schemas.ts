@@ -26,5 +26,8 @@ export const summarySchema = z
 
 export type SummaryQuery = z.infer<typeof summarySchema>;
 
-export const monthlyEarningsSchema = z.strictObject({ timeZone });
+export const monthlyEarningsSchema = z.strictObject({
+  timeZone,
+  year: z.coerce.number().int().min(1).max(9999).optional(),
+});
 export type MonthlyEarningsQuery = z.infer<typeof monthlyEarningsSchema>;

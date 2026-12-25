@@ -38,10 +38,7 @@ export class DashboardController {
     @Req() request: SessionRequest,
     @Query({ schema: monthlyEarningsSchema }) query: MonthlyEarningsQuery,
   ) {
-    const monthlyEarnings = await this.dashboard.monthlyEarnings(
-      request.user.id,
-      query.timeZone,
-    );
+    const monthlyEarnings = await this.dashboard.monthlyEarnings(request.user.id, query);
     return { monthlyEarnings };
   }
 }

@@ -35,12 +35,12 @@ export class DashboardService {
     });
   }
 
-  monthlyEarnings() {
+  monthlyEarnings(year: number) {
     return this.http.get<{ monthlyEarnings: MonthlyEarning[] }>(
       `${this.apiUrl}/dashboard/monthly-earnings`,
       {
         withCredentials: true,
-        params: { timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone },
+        params: { year, timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone },
       },
     );
   }
