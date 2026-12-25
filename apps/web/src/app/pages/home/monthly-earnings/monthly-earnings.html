@@ -1,14 +1,14 @@
 @let annual = annualEarnings();
 <app-card class="block min-w-0">
   <section aria-labelledby="monthly-earnings-title" [attr.aria-busy]="loading()">
-    <header class="mb-3 flex min-h-11 flex-wrap items-center justify-between gap-2">
+    <header class="mb-3 grid items-center gap-2 sm:grid-cols-[minmax(0,1fr)_auto]">
       <div>
         <h2 id="monthly-earnings-title" class="text-sm">money earned per month</h2>
-        @if (annual.currentMonth !== null) {
-          <p class="text-xs text-muted">current month in progress</p>
-        }
+        <p class="text-xs text-muted">
+          {{ annual.currentMonth !== null ? 'current month in progress' : 'full year' }}
+        </p>
       </div>
-      <div class="flex flex-wrap items-center gap-2">
+      <div class="flex min-w-0 items-center gap-2">
         <div class="flex items-center" role="group" aria-label="earnings year">
           <button
             type="button"
@@ -53,28 +53,31 @@
       </button>
     }
 
-    @if (loading() && !earnings()) {
-      <div class="flex h-[280px] items-center px-4" aria-hidden="true">
-        <app-skeleton class="h-1/2 w-full" />
-      </div>
-    } @else if (annual.currency) {
-      @let data = chartData();
-      <apx-chart
-        [series]="data.series"
-        [chart]="chart"
-        [xaxis]="data.xaxis"
-        [yaxis]="data.yaxis"
-        [colors]="colors()"
-        [tooltip]="tooltip()"
-        [stroke]="{ curve: 'straight', width: 2 }"
-        [markers]="{ size: 4 }"
-        [dataLabels]="{ enabled: false }"
-        [grid]="{ borderColor: 'var(--theme-border)' }"
-      />
-    } @else if (earnings()) {
-      <p class="grid h-[280px] place-items-center text-center text-sm">
-        no earnings this year.
-      </p>
-    }
+    <div class="relative h-[280px] [overflow-anchor:none]">
+      @if (loading() && !earnings()) {
+        <div class="flex h-full items-center px-4" aria-hidden="true">
+          <app-skeleton class="h-1/2 w-full" />
+        </div>
+      } @else if (annual.currency) {
+        @let data = chartData();
+        <apx-chart
+          class="absolute inset-0 block"
+          [series]="data.series"
+          [chart]="chart"
+          [xaxis]="data.xaxis"
+          [yaxis]="data.yaxis"
+          [colors]="colors()"
+          [tooltip]="tooltip()"
+          [stroke]="{ curve: 'straight', width: 2 }"
+          [markers]="{ size: 4 }"
+          [dataLabels]="{ enabled: false }"
+          [grid]="{ borderColor: 'var(--theme-border)' }"
+        />
+      } @else if (earnings()) {
+        <p class="grid h-full place-items-center text-center text-sm">
+          no earnings this year.
+        </p>
+      }
+    </div>
   </section>
 </app-card>
