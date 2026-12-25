@@ -50,7 +50,7 @@ export class TimeEntriesService {
       pagination: { page: number; limit: number; hasMore: boolean };
     }>(`${this.apiUrl}/time-entries`, {
       withCredentials: true,
-      params: { page, limit: 20 },
+      params: { page, limit: 10 },
     });
   }
 

@@ -4,6 +4,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { TimeEntry, TimeEntriesService } from '../../services/time-entries.service';
 import { DataTable } from '../../components/data-table/data-table';
 import { TableSkeleton } from '../../components/data-table/table-skeleton';
+import { TablePagination } from '../../components/data-table/table-pagination';
 import { MoneyPipe } from '../../pipes/money.pipe';
 import { LucidePencil, LucideTrash2 } from '@lucide/angular';
 import { EditEntry } from '../../components/edit-entry/edit-entry';
@@ -15,6 +16,7 @@ import { IconButton } from '../../components/icon-button/icon-button';
   imports: [
     DataTable,
     TableSkeleton,
+    TablePagination,
     DatePipe,
     MoneyPipe,
     LucidePencil,

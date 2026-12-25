@@ -86,27 +86,13 @@
         }
       </table>
     </div>
-    @if (page() > 1 || hasMore()) {
-      <nav class="flex justify-end gap-4" aria-label="entries pagination">
-        <button
-          type="button"
-          class="min-h-11 enabled:cursor-pointer disabled:opacity-50"
-          [disabled]="loading() || page() === 1"
-          (click)="loadEntries(page() - 1)"
-        >
-          previous
-        </button>
-        <span>page {{ page() }}</span>
-        <button
-          type="button"
-          class="min-h-11 enabled:cursor-pointer disabled:opacity-50"
-          [disabled]="loading() || !hasMore()"
-          (click)="loadEntries(page() + 1)"
-        >
-          next
-        </button>
-      </nav>
-    }
+    <app-table-pagination
+      label="entries pagination"
+      [page]="page()"
+      [hasMore]="hasMore()"
+      [loading]="loading()"
+      (pageChange)="loadEntries($event)"
+    />
   }
 </app-data-table>
 

@@ -37,7 +37,7 @@
           <tbody appTableSkeleton class="[&_td]:h-11" [columns]="[75, 60, 65, 45, 80]"></tbody>
         } @else {
           <tbody>
-            @for (task of tasks(); track task.id) {
+            @for (task of visibleTasks(); track task.id) {
               <tr class="table-row">
                 <td>{{ task.title }}</td>
                 <td>{{ task.client }}</td>
@@ -54,6 +54,13 @@
         }
       </table>
     </div>
+    <app-table-pagination
+      label="tasks pagination"
+      [page]="page()"
+      [hasMore]="hasMore()"
+      [loading]="loading()"
+      (pageChange)="page.set($event)"
+    />
   }
 </app-data-table>
 @if (showCreateTask()) {
